@@ -10,8 +10,14 @@ class RelatorioDiario {
   final String totalPrevisto;
   final String localizacaoEntrada;
   final String localizacaoSaida;
-  final bool isFeriado; // 🔥 NOVO
-  final String? nomeFeriado; // 🔥 NOVO
+  final bool isFeriado;
+  final String? nomeFeriado;
+
+  // 🔥 NOVOS CAMPOS PARA AS COLUNAS
+  final String horasDevidas;
+  final String horasExtras;
+  final String extra60;
+  final String extra100;
 
   RelatorioDiario({
     required this.data,
@@ -27,6 +33,11 @@ class RelatorioDiario {
     required this.localizacaoSaida,
     this.isFeriado = false,
     this.nomeFeriado,
+    // 🔥 NOVOS PARÂMETROS COM VALOR PADRÃO
+    this.horasDevidas = '00:00',
+    this.horasExtras = '00:00',
+    this.extra60 = '00:00',
+    this.extra100 = '00:00',
   });
 
   String get nomeDiaSemana {

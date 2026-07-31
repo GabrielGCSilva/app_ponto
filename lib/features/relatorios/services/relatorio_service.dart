@@ -184,6 +184,44 @@ class RelatorioService {
         previsto = getHorarioPrevisto(diaSemana);
       }
 
+      // 🔥 CALCULAR HORAS DEVIDAS, EXTRAS, EXTRA 60% E EXTRA 100% DO DIA
+      final previstoDur = _stringToDuration(previsto);
+      final efetivoDur = _stringToDuration(total);
+
+      String horasDevidasDia = '00:00';
+      String horasExtrasDia = '00:00';
+      String extra60Dia = '00:00';
+      String extra100Dia = '00:00';
+
+      // 🔥 VERIFICAR SE É FERIADO OU DOMINGO
+      final isFeriadoOuDomingo = isFeriado || diaSemana == 7;
+
+      // 🔥 Só calcula para dias com registro
+      final temRegistro = entrada.id.isNotEmpty;
+
+      if (temRegistro) {
+        if (isFeriadoOuDomingo) {
+          // 🔥 DOMINGO OU FERIADO: Tudo é EXTRA 100% e também vai para HORAS EXTRAS
+          if (efetivoDur > Duration.zero) {
+            extra100Dia = _durationToString(efetivoDur);
+            // 🔥 Também adiciona nas HORAS EXTRAS
+            horasExtrasDia = _durationToString(efetivoDur);
+          }
+        } else if (diaSemana != 6) {
+          // 🔥 DIAS ÚTEIS (Segunda a Sexta, NÃO feriado)
+          final diff = efetivoDur - previstoDur;
+          if (diff.isNegative) {
+            horasDevidasDia = _durationToString(diff.abs());
+          } else if (diff > Duration.zero) {
+            horasExtrasDia = _durationToString(diff);
+            // 🔥 EXTRA 60% = Horas Extras * 0.6
+            final extra60 = (diff.inMinutes * 0.6).round();
+            extra60Dia = _durationToString(Duration(minutes: extra60));
+          }
+        }
+        // 🔥 SÁBADO: Não conta como hora extra (a menos que seja feriado, já tratado acima)
+      }
+
       String localizacaoEntrada = '';
       if (entrada.id.isNotEmpty) {
         localizacaoEntrada = entrada.endereco;
@@ -219,6 +257,11 @@ class RelatorioService {
           localizacaoSaida: localizacaoSaida,
           isFeriado: isFeriado,
           nomeFeriado: nomeFeriado,
+          // 🔥 NOVOS CAMPOS
+          horasDevidas: horasDevidasDia,
+          horasExtras: horasExtrasDia,
+          extra60: extra60Dia,
+          extra100: extra100Dia,
         ),
       );
     }
@@ -230,12 +273,53 @@ class RelatorioService {
     return '${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}';
   }
 
+  Duration _stringToDuration(String time) {
+    if (time.isEmpty || time == '00:00') return Duration.zero;
+    final parts = time.split(':');
+    if (parts.length == 2) {
+      return Duration(
+        hours: int.tryParse(parts[0]) ?? 0,
+        minutes: int.tryParse(parts[1]) ?? 0,
+      );
+    }
+    return Duration.zero;
+  }
+
+  String _durationToString(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60);
+    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
+  }
+
   RelatorioMensal _calcularTotais(
     List<RelatorioDiario> dias,
     Map<String, dynamic> funcionario,
     int mes,
     int ano,
   ) {
+    // 🔥 SOMA DAS COLUNAS
+    Duration totalHorasDevidas = Duration.zero;
+    Duration totalHorasExtras = Duration.zero;
+    Duration totalExtras60 = Duration.zero;
+    Duration totalExtras100 = Duration.zero;
+    Duration totalEfetivo = Duration.zero;
+
+    for (var dia in dias) {
+      // 🔥 SOMA OS VALORES JÁ CALCULADOS PARA CADA DIA
+      totalHorasDevidas += _stringToDuration(dia.horasDevidas);
+      totalHorasExtras += _stringToDuration(dia.horasExtras);
+      totalExtras60 += _stringToDuration(dia.extra60);
+      totalExtras100 += _stringToDuration(dia.extra100);
+      totalEfetivo += _stringToDuration(dia.total);
+    }
+
+    final horasDevidas = _durationToString(totalHorasDevidas);
+    final horasExtras = _durationToString(totalHorasExtras);
+
+    final horasMensais = Duration(hours: 220);
+    final horasMensaisStr = _durationToString(horasMensais);
+
+    Duration subtotal;
     final temRegistros = dias.any(
       (dia) =>
           dia.entrada.isNotEmpty ||
@@ -244,84 +328,10 @@ class RelatorioService {
           dia.retornoAlmoco.isNotEmpty,
     );
 
-    final totalPrevistoFixo = CalculadoraHoras.stringToDuration('194:00');
-
-    Duration totalEfetivo = Duration.zero;
-    Duration totalExtras60 = Duration.zero;
-    Duration totalExtras100 = Duration.zero;
-    Duration totalHorasExtras = Duration.zero;
-    Duration totalHorasExtrasFimSemana = Duration.zero;
-
-    for (var dia in dias) {
-      final previsto = CalculadoraHoras.stringToDuration(
-        getHorarioPrevisto(_diaSemanaNumero(dia.diaSemana)),
-      );
-
-      final entrada = CalculadoraHoras.stringToDuration(dia.entrada);
-      final saidaAlmoco = CalculadoraHoras.stringToDuration(dia.saidaAlmoco);
-      final retornoAlmoco = CalculadoraHoras.stringToDuration(
-        dia.retornoAlmoco,
-      );
-      final saida = CalculadoraHoras.stringToDuration(dia.saida);
-
-      Duration efetivo = Duration.zero;
-
-      if (entrada > Duration.zero && saida > Duration.zero) {
-        efetivo = saida - entrada;
-
-        if (saidaAlmoco > Duration.zero && retornoAlmoco > Duration.zero) {
-          final intervalo = retornoAlmoco - saidaAlmoco;
-          efetivo = efetivo - intervalo;
-        }
-      }
-
-      final hoje = DateTime.now();
-      final dataDia = dia.data;
-      if (dataDia.isBefore(hoje) || dataDia.isAtSameMomentAs(hoje)) {
-        Duration diffDia = Duration.zero;
-        if (dia.diaSemana != 'Sáb' && dia.diaSemana != 'Dom' && !dia.isFeriado) {
-          diffDia = efetivo - previsto;
-          if (diffDia > Duration.zero) {
-            totalHorasExtras += diffDia;
-          }
-        }
-
-        // 🔥 EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
-        if (diffDia > Duration.zero) {
-          final extra60 = (diffDia.inMinutes * 0.6).round();
-          totalExtras60 += Duration(minutes: extra60);
-        }
-
-        // 🔥 EXTRA 100% = HORAS EXTRAS (Domingo ou Feriado)
-        if (dia.isFeriado || dia.diaSemana == 'Dom') {
-          if (efetivo > Duration.zero) {
-            totalExtras100 += efetivo;
-            totalHorasExtrasFimSemana += efetivo;
-          }
-        }
-
-        totalEfetivo += efetivo;
-      }
-    }
-
-    final totalHorasDevidas = totalPrevistoFixo - totalEfetivo;
-    final horasDevidas = totalHorasDevidas.isNegative
-        ? '00:00'
-        : CalculadoraHoras.durationToString(totalHorasDevidas);
-
-    final totalExtrasTotal = totalHorasExtras + totalHorasExtrasFimSemana;
-    final horasExtras = CalculadoraHoras.durationToString(totalExtrasTotal);
-
-    final horasMensais = Duration(hours: 220);
-    final horasMensaisStr = CalculadoraHoras.durationToString(horasMensais);
-
-    Duration subtotal;
     if (temRegistros) {
-      final horasMensaisDur = CalculadoraHoras.stringToDuration(
-        horasMensaisStr,
-      );
-      final horasDevidasDur = CalculadoraHoras.stringToDuration(horasDevidas);
-      final horasExtrasDur = CalculadoraHoras.stringToDuration(horasExtras);
+      final horasMensaisDur = _stringToDuration(horasMensaisStr);
+      final horasDevidasDur = _stringToDuration(horasDevidas);
+      final horasExtrasDur = _stringToDuration(horasExtras);
 
       subtotal =
           horasMensaisDur -
@@ -342,34 +352,13 @@ class RelatorioService {
       dias: dias,
       horasMensais: horasMensaisStr,
       totalPrevisto: '194:00',
-      totalEfetivo: CalculadoraHoras.durationToString(totalEfetivo),
+      totalEfetivo: _durationToString(totalEfetivo),
       horasDevidas: horasDevidas,
       horasExtrasTrabalhadas: horasExtras,
-      horasExtras60: CalculadoraHoras.durationToString(totalExtras60),
-      horasExtras100: CalculadoraHoras.durationToString(totalExtras100),
-      subtotal: CalculadoraHoras.durationToString(subtotal),
-      total: CalculadoraHoras.durationToString(subtotal),
+      horasExtras60: _durationToString(totalExtras60),
+      horasExtras100: _durationToString(totalExtras100),
+      subtotal: _durationToString(subtotal),
+      total: _durationToString(subtotal),
     );
-  }
-
-  int _diaSemanaNumero(String dia) {
-    switch (dia) {
-      case 'Seg':
-        return 1;
-      case 'Ter':
-        return 2;
-      case 'Qua':
-        return 3;
-      case 'Qui':
-        return 4;
-      case 'Sex':
-        return 5;
-      case 'Sáb':
-        return 6;
-      case 'Dom':
-        return 7;
-      default:
-        return 1;
-    }
   }
 }

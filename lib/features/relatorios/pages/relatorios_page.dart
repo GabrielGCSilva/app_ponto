@@ -625,39 +625,12 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     ];
   }
 
-  // 📝 LINHA DA TABELA
-DataRow _buildLinhaTabela(RelatorioDiario dia) {
-  final totalPrevisto = dia.totalPrevisto;
-  final totalEfetivo = dia.total;
-  final diff = _calcularDiferenca(totalEfetivo, totalPrevisto);
-
-  String horasDevidasDia = '00:00';
-  String horasExtrasDia = '00:00';
-
-  if (diff.isNegative) {
-    horasDevidasDia = _durationToString(diff.abs());
-  } else if (diff > Duration.zero) {
-    horasExtrasDia = _durationToString(diff);
-  }
-
-  String extra60Dia = '00:00';
-  String extra100Dia = '00:00';
-
-  // 🔥 🔥 🔥 CORREÇÃO: FERIADO e DOMINGO = EXTRA 100%
-  // 🔥 SEGUNDA a SÁBADO = EXTRA 60%
-  if (dia.isFeriado || dia.diaSemana == 'Dom') {
-    // 🔥 EXTRA 100% = HORAS EXTRAS (Feriado ou Domingo)
-    if (horasExtrasDia != '00:00') {
-      extra100Dia = horasExtrasDia;
-    }
-  } else {
-    // 🔥 EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
-    if (horasExtrasDia != '00:00') {
-      final horasExtrasDur = _stringToDuration(horasExtrasDia);
-      final extra60 = (horasExtrasDur.inMinutes * 0.6).round();
-      extra60Dia = _durationToString(Duration(minutes: extra60));
-    }
-  }
+  DataRow _buildLinhaTabela(RelatorioDiario dia) {
+  // 🔥 USA OS VALORES JÁ CALCULADOS NO relatorio_service
+  final horasDevidasDia = dia.horasDevidas;
+  final horasExtrasDia = dia.horasExtras;
+  final extra60Dia = dia.extra60;
+  final extra100Dia = dia.extra100;
 
   // 🔥 CALCULAR TOTAL 1 (ENTRADA → S.ALMOÇO)
   final total1 = _calcularDiferencaEntreHorarios(dia.entrada, dia.saidaAlmoco);
@@ -715,7 +688,7 @@ DataRow _buildLinhaTabela(RelatorioDiario dia) {
           ),
         ),
       ),
-      DataCell(Text(totalPrevisto, style: const TextStyle(fontSize: 11))),
+      DataCell(Text(dia.totalPrevisto, style: const TextStyle(fontSize: 11))),
       DataCell(
         Text(
           totalEfetivoDia,
@@ -897,12 +870,6 @@ DataRow _buildLinhaTabela(RelatorioDiario dia) {
 
   String _formatarData(DateTime data) {
     return '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}';
-  }
-
-  Duration _calcularDiferenca(String efetivo, String previsto) {
-    final efetivoDur = _stringToDuration(efetivo);
-    final previstoDur = _stringToDuration(previsto);
-    return efetivoDur - previstoDur;
   }
 
   Duration _stringToDuration(String time) {
