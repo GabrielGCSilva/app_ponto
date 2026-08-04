@@ -338,9 +338,9 @@ Widget _buildRegistroItem(RegistroPonto registro) {
   );
 }
 
-  // 🔥 Método auxiliar para dia da semana
+  // Método auxiliar para dia da semana
   String _getDiaSemana(int weekday) {
-    const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     return dias[weekday - 1];
   }
 
