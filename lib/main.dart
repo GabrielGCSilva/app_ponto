@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 
 import 'firebase_options.dart';
 import 'routes/app_router.dart';
@@ -14,6 +15,11 @@ import 'features/ponto/providers/alerta_provider.dart';
 import 'features/perfil/providers/historico_provider.dart';
 
 void main() async {
+  // DESATIVAR TODOS OS LOGS EM PRODUÇÃO
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
+
   WidgetsFlutterBinding.ensureInitialized();
 
   debugPrint("1️⃣ Antes do Firebase");

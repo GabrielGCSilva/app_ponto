@@ -9,6 +9,8 @@ import '../services/relatorio_service.dart';
 import '../services/excel_export_service.dart';
 import '../services/excel_export_helper.dart';
 import '../models/relatorio_model.dart';
+import '../models/ajuste_ponto_model.dart';
+import '../services/ajuste_ponto_service.dart';
 import '../../funcionario/providers/funcionario_provider.dart';
 
 // ============================================================
@@ -37,8 +39,13 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
   RelatorioMensal? _relatorio;
   bool _mostrarRelatorio = false;
 
+  // 🔥 SELEÇÃO MÚLTIPLA
+  bool _modoSelecaoMultipla = false;
+  Set<int> _diasSelecionados = {};
+
   // 🔥 SERVIÇOS
   final RelatorioService _service = RelatorioService();
+  final AjustePontoService _ajusteService = AjustePontoService();
 
   // ============================================================
   // 🔥 CICLO DE VIDA
@@ -80,7 +87,9 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
             const SizedBox(height: 16),
             _buildBotoesAcao(),
             const SizedBox(height: 20),
-            _buildConteudoPrincipal(),
+            Expanded(
+              child: _buildConteudoPrincipal(),
+            ),
           ],
         ),
       ),
@@ -121,17 +130,17 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
 
   // 📝 CABEÇALHO
   Widget _buildCabecalho() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Gerar Relatório Mensal',
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Text(
           'Selecione o funcionário e o período para gerar o espelho de ponto.',
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: Colors.grey),
         ),
       ],
     );
@@ -195,6 +204,8 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
           _funcionarioSelecionado = value;
           _mostrarRelatorio = false;
           _relatorio = null;
+          _modoSelecaoMultipla = false;
+          _diasSelecionados.clear();
         });
       },
     );
@@ -218,6 +229,8 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
           _mesSelecionado = value!;
           _mostrarRelatorio = false;
           _relatorio = null;
+          _modoSelecaoMultipla = false;
+          _diasSelecionados.clear();
         });
       },
     );
@@ -241,6 +254,8 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
           _anoSelecionado = value!;
           _mostrarRelatorio = false;
           _relatorio = null;
+          _modoSelecaoMultipla = false;
+          _diasSelecionados.clear();
         });
       },
     );
@@ -270,7 +285,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🎯 BOTÕES DE AÇÃO (SEM CARD)
+  // 🎯 BOTÕES DE AÇÃO
   Widget _buildBotoesAcao() {
     return Wrap(
       spacing: 12,
@@ -294,6 +309,19 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
           color: Colors.purple,
           onTap: _relatorio == null ? null : _compartilharLink,
         ),
+        _buildActionButton(
+          icon: _modoSelecaoMultipla ? Icons.close : Icons.select_all,
+          label: _modoSelecaoMultipla ? 'Sair Seleção' : 'Selecionar Múltiplos',
+          color: _modoSelecaoMultipla ? Colors.red : Colors.orange,
+          onTap: _alternarModoSelecao,
+        ),
+        if (_modoSelecaoMultipla && _diasSelecionados.isNotEmpty)
+          _buildActionButton(
+            icon: Icons.check_circle,
+            label: 'Aplicar (${_diasSelecionados.length})',
+            color: Colors.green,
+            onTap: _abrirDialogEventoMultiplo,
+          ),
       ],
     );
   }
@@ -319,58 +347,54 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📊 CONTEÚDO PRINCIPAL
+  // 📊 CONTEÚDO PRINCIPAL - CORRIGIDO (SEM Expanded)
   Widget _buildConteudoPrincipal() {
     if (_carregando) {
-      return const Expanded(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Gerando relatório...'),
-            ],
-          ),
+      return const Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Gerando relatório...'),
+          ],
         ),
       );
     }
 
     if (_mostrarRelatorio && _relatorio != null) {
-      return Expanded(child: _buildRelatorio(_relatorio!));
-    }
-
-    if (_funcionarioSelecionado != null) {
-      return const Expanded(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.search, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'Clique em "Gerar" para visualizar o relatório',
-                style: TextStyle(color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
+      return SingleChildScrollView(
+        child: _buildRelatorio(_relatorio!),
       );
     }
 
-    return const Expanded(
-      child: Center(
+    if (_funcionarioSelecionado != null) {
+      return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.person_add, size: 64, color: Colors.grey),
+            Icon(Icons.search, size: 64, color: Colors.grey),
             SizedBox(height: 16),
             Text(
-              'Selecione um funcionário para começar',
+              'Clique em "Gerar" para visualizar o relatório',
               style: TextStyle(color: Colors.grey),
             ),
           ],
         ),
+      );
+    }
+
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.person_add, size: 64, color: Colors.grey),
+          SizedBox(height: 16),
+          Text(
+            'Selecione um funcionário para começar',
+            style: TextStyle(color: Colors.grey),
+          ),
+        ],
       ),
     );
   }
@@ -379,7 +403,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
   // 🔥 MÉTODOS DE NEGÓCIO
   // ============================================================
 
-  // 📅 NOME DO MÊS
   String _getNomeMes(int mes) {
     const meses = [
       'Janeiro',
@@ -398,13 +421,14 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     return meses[mes - 1];
   }
 
-  // 🔍 GERAR RELATÓRIO
   Future<void> _gerarRelatorio() async {
     if (_funcionarioSelecionado == null) return;
 
     setState(() {
       _carregando = true;
       _mostrarRelatorio = false;
+      _modoSelecaoMultipla = false;
+      _diasSelecionados.clear();
     });
 
     try {
@@ -429,30 +453,53 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // 📊 EXIBIR RELATÓRIO
+  // ============================================================
+  // 🔥 SELEÇÃO MÚLTIPLA
+  // ============================================================
+
+  void _alternarModoSelecao() {
+    setState(() {
+      _modoSelecaoMultipla = !_modoSelecaoMultipla;
+      if (!_modoSelecaoMultipla) {
+        _diasSelecionados.clear();
+      }
+    });
+  }
+
+  void _toggleSelecaoDia(int dia) {
+    setState(() {
+      if (_diasSelecionados.contains(dia)) {
+        _diasSelecionados.remove(dia);
+      } else {
+        _diasSelecionados.add(dia);
+      }
+    });
+  }
+
+  // ============================================================
+  // 📊 EXIBIR RELATÓRIO - CORRIGIDO
+  // ============================================================
   Widget _buildRelatorio(RelatorioMensal relatorio) {
     return Card(
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildCabecalhoRelatorio(relatorio),
-              const SizedBox(height: 16),
-              _buildTabelaRelatorio(relatorio),
-              const SizedBox(height: 16),
-              _buildTotaisRelatorio(relatorio),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildCabecalhoRelatorio(relatorio),
+            const SizedBox(height: 16),
+            _buildTabelaRelatorio(relatorio),
+            const SizedBox(height: 16),
+            _buildTotaisRelatorio(relatorio),
+          ],
         ),
       ),
     );
   }
 
-  // 📋 CABEÇALHO DO RELATÓRIO
   Widget _buildCabecalhoRelatorio(RelatorioMensal relatorio) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -496,22 +543,25 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📊 TABELA DO RELATÓRIO
+  // 📊 TABELA DO RELATÓRIO - CORRIGIDO
   Widget _buildTabelaRelatorio(RelatorioMensal relatorio) {
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade400),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          columnSpacing: 10,
-          horizontalMargin: 8,
-          headingRowColor: WidgetStateProperty.all(Colors.blue.shade50),
-          border: TableBorder.all(color: Colors.grey.shade400, width: 1),
-          columns: _buildColunasTabela(),
-          rows: relatorio.dias.map((dia) => _buildLinhaTabela(dia)).toList(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columnSpacing: 10,
+            horizontalMargin: 8,
+            headingRowColor: WidgetStateProperty.all(Colors.blue.shade50),
+            border: TableBorder.all(color: Colors.grey.shade400, width: 1),
+            columns: _buildColunasTabela(),
+            rows: relatorio.dias.map((dia) => _buildLinhaTabela(dia)).toList(),
+          ),
         ),
       ),
     );
@@ -625,153 +675,569 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     ];
   }
 
+  // 🔥 LINHA DA TABELA COM CHECKBOX
   DataRow _buildLinhaTabela(RelatorioDiario dia) {
-  // 🔥 USA OS VALORES JÁ CALCULADOS NO relatorio_service
-  final horasDevidasDia = dia.horasDevidas;
-  final horasExtrasDia = dia.horasExtras;
-  final extra60Dia = dia.extra60;
-  final extra100Dia = dia.extra100;
+    final horasDevidasDia = dia.horasDevidas;
+    final horasExtrasDia = dia.horasExtras;
+    final extra60Dia = dia.extra60;
+    final extra100Dia = dia.extra100;
 
-  // 🔥 CALCULAR TOTAL 1 (ENTRADA → S.ALMOÇO)
-  final total1 = _calcularDiferencaEntreHorarios(dia.entrada, dia.saidaAlmoco);
+    final total1 = _calcularDiferencaEntreHorarios(dia.entrada, dia.saidaAlmoco);
+    final total2 = _calcularDiferencaEntreHorarios(dia.retornoAlmoco, dia.saida);
+    final totalEfetivoDia = _somarTempos(total1, total2);
 
-  // 🔥 CALCULAR TOTAL 2 (R.ALMOÇO → SAÍDA)
-  final total2 = _calcularDiferencaEntreHorarios(dia.retornoAlmoco, dia.saida);
+    final diaNumero = dia.data.day;
+    final isSelecionado = _modoSelecaoMultipla && _diasSelecionados.contains(diaNumero);
 
-  // 🔥 TOTAL EFETIVO DO DIA (TOTAL1 + TOTAL2)
-  final totalEfetivoDia = _somarTempos(total1, total2);
+    Color? corFundo;
+    if (isSelecionado) {
+      corFundo = Colors.blue.shade100;
+    } else if (dia.evento == 'FALTA') {
+      corFundo = Colors.red.shade50;
+    } else if (dia.evento == 'FOLGA') {
+      corFundo = Colors.green.shade50;
+    } else if (dia.evento == 'FERIADO') {
+      corFundo = Colors.yellow.shade100;
+    } else {
+      corFundo = Colors.grey.shade100;
+    }
 
-  return DataRow(
-    color: _getCorLinha(dia.evento),
-    cells: [
-      DataCell(
-        Text(_formatarData(dia.data), style: const TextStyle(fontSize: 11)),
-      ),
-      DataCell(
-        Text(
-          dia.diaSemana,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: dia.evento == 'FOLGA' || dia.evento == 'FERIADO'
-                ? FontWeight.bold
-                : FontWeight.normal,
-            color: dia.evento == 'FOLGA'
-                ? Colors.green
-                : dia.evento == 'FERIADO'
-                ? Colors.orange.shade700
-                : Colors.black,
+    return DataRow(
+      color: WidgetStateProperty.all<Color?>(corFundo),
+      cells: [
+        DataCell(
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Checkbox(
+                value: isSelecionado,
+                onChanged: _modoSelecaoMultipla
+                    ? (_) => _toggleSelecaoDia(diaNumero)
+                    : (_) => _abrirDialogAjuste(dia),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+              GestureDetector(
+                onTap: () => _abrirDialogAjuste(dia),
+                child: Text(
+                  _formatarData(dia.data),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: isSelecionado ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-      DataCell(Text(dia.evento ?? '', style: const TextStyle(fontSize: 11))),
-      DataCell(Text(dia.entrada, style: const TextStyle(fontSize: 11))),
-      DataCell(Text(dia.saidaAlmoco, style: const TextStyle(fontSize: 11))),
-      DataCell(
-        Text(
-          total1,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: total1 != '00:00' ? Colors.blue.shade700 : Colors.grey,
+        DataCell(
+          Text(
+            dia.diaSemana,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: dia.evento == 'FOLGA' || dia.evento == 'FERIADO'
+                  ? FontWeight.bold
+                  : FontWeight.normal,
+              color: dia.evento == 'FOLGA'
+                  ? Colors.green
+                  : dia.evento == 'FERIADO'
+                  ? Colors.orange.shade700
+                  : Colors.black,
+            ),
           ),
         ),
-      ),
-      DataCell(Text(dia.retornoAlmoco, style: const TextStyle(fontSize: 11))),
-      DataCell(Text(dia.saida, style: const TextStyle(fontSize: 11))),
-      DataCell(
-        Text(
-          total2,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: total2 != '00:00' ? Colors.blue.shade700 : Colors.grey,
+        DataCell(Text(dia.evento ?? '', style: const TextStyle(fontSize: 11))),
+        DataCell(Text(dia.entrada, style: const TextStyle(fontSize: 11))),
+        DataCell(Text(dia.saidaAlmoco, style: const TextStyle(fontSize: 11))),
+        DataCell(
+          Text(
+            total1,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: total1 != '00:00' ? Colors.blue.shade700 : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(Text(dia.totalPrevisto, style: const TextStyle(fontSize: 11))),
-      DataCell(
-        Text(
-          totalEfetivoDia,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: totalEfetivoDia != '00:00' ? Colors.green.shade700 : Colors.grey,
+        DataCell(Text(dia.retornoAlmoco, style: const TextStyle(fontSize: 11))),
+        DataCell(Text(dia.saida, style: const TextStyle(fontSize: 11))),
+        DataCell(
+          Text(
+            total2,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: total2 != '00:00' ? Colors.blue.shade700 : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Text(
-          horasDevidasDia,
-          style: TextStyle(
-            fontSize: 11,
-            color: horasDevidasDia != '00:00' ? Colors.red : Colors.grey,
+        DataCell(Text(dia.totalPrevisto, style: const TextStyle(fontSize: 11))),
+        DataCell(
+          Text(
+            totalEfetivoDia,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: totalEfetivoDia != '00:00' ? Colors.green.shade700 : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Text(
-          horasExtrasDia,
-          style: TextStyle(
-            fontSize: 11,
-            color: horasExtrasDia != '00:00' ? Colors.green : Colors.grey,
+        DataCell(
+          Text(
+            horasDevidasDia,
+            style: TextStyle(
+              fontSize: 11,
+              color: horasDevidasDia != '00:00' ? Colors.red : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Text(
-          extra60Dia,
-          style: TextStyle(
-            fontSize: 11,
-            color: extra60Dia != '00:00' ? Colors.orange : Colors.grey,
+        DataCell(
+          Text(
+            horasExtrasDia,
+            style: TextStyle(
+              fontSize: 11,
+              color: horasExtrasDia != '00:00' ? Colors.green : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Text(
-          extra100Dia,
-          style: TextStyle(
-            fontSize: 11,
-            color: extra100Dia != '00:00' ? Colors.purple : Colors.grey,
+        DataCell(
+          Text(
+            extra60Dia,
+            style: TextStyle(
+              fontSize: 11,
+              color: extra60Dia != '00:00' ? Colors.orange : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Container(
-          constraints: const BoxConstraints(maxWidth: 150),
-          child: Text(
-            dia.localizacaoEntrada,
-            style: const TextStyle(fontSize: 10),
-            overflow: TextOverflow.ellipsis,
+        DataCell(
+          Text(
+            extra100Dia,
+            style: TextStyle(
+              fontSize: 11,
+              color: extra100Dia != '00:00' ? Colors.purple : Colors.grey,
+            ),
           ),
         ),
-      ),
-      DataCell(
-        Container(
-          constraints: const BoxConstraints(maxWidth: 150),
-          child: Text(
-            dia.localizacaoSaida,
-            style: const TextStyle(fontSize: 10),
-            overflow: TextOverflow.ellipsis,
+        DataCell(
+          Container(
+            constraints: const BoxConstraints(maxWidth: 150),
+            child: Text(
+              dia.localizacaoEntrada,
+              style: const TextStyle(fontSize: 10),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-  // COR DA LINHA
-  WidgetStateProperty<Color?> _getCorLinha(String? evento) {
-    if (evento == 'FALTA') {
-      return WidgetStateProperty.all<Color?>(Colors.red.shade50);
-    } else if (evento == 'FOLGA') {
-      return WidgetStateProperty.all<Color?>(Colors.green.shade50);
-    } else if (evento == 'FERIADO') {
-    return WidgetStateProperty.all<Color?>(Colors.yellow.shade100); 
+        DataCell(
+          Container(
+            constraints: const BoxConstraints(maxWidth: 150),
+            child: Text(
+              dia.localizacaoSaida,
+              style: const TextStyle(fontSize: 10),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    );
   }
-    return WidgetStateProperty.all<Color?>(null);
+
+  // ============================================================
+  // 🔥 DIALOG DE AJUSTE - INDIVIDUAL
+  // ============================================================
+
+  void _abrirDialogAjuste(RelatorioDiario dia) {
+    final eventoAtual = dia.evento;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          '📅 ${_formatarData(dia.data)} - ${dia.diaSemana}',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Selecione a ação para este dia:',
+              style: TextStyle(fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            _buildOpcaoEvento(
+              dialogContext,
+              evento: 'FALTA',
+              icone: Icons.block,
+              cor: Colors.red,
+              selecionado: eventoAtual == 'FALTA',
+              dia: dia,
+            ),
+            _buildOpcaoEvento(
+              dialogContext,
+              evento: 'FOLGA',
+              icone: Icons.beach_access,
+              cor: Colors.green,
+              selecionado: eventoAtual == 'FOLGA',
+              dia: dia,
+            ),
+            const Divider(height: 24),
+            if (eventoAtual == 'FALTA' || eventoAtual == 'FOLGA')
+              _buildOpcaoRemover(dialogContext, dia: dia),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
+    );
   }
 
+  Widget _buildOpcaoEvento(
+    BuildContext dialogContext, {
+    required String evento,
+    required IconData icone,
+    required Color cor,
+    required bool selecionado,
+    required RelatorioDiario dia,
+  }) {
+    return InkWell(
+      onTap: () => _salvarAjuste(dialogContext, dia, evento),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: selecionado ? cor.withValues(alpha: 0.15) : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selecionado ? cor : Colors.grey.shade300,
+            width: selecionado ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(icone, color: cor, size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                evento,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: selecionado ? FontWeight.bold : FontWeight.normal,
+                  color: selecionado ? cor : Colors.black,
+                ),
+              ),
+            ),
+            if (selecionado)
+              Icon(Icons.check_circle, color: cor, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOpcaoRemover(BuildContext dialogContext, {required RelatorioDiario dia}) {
+    return InkWell(
+      onTap: () => _removerAjuste(dialogContext, dia),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.red.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.delete_outline, color: Colors.red.shade700),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Remover ajuste (voltar ao normal)',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.red.shade700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // 🔥 DIALOG DE EVENTO MÚLTIPLO
+  // ============================================================
+
+  void _abrirDialogEventoMultiplo() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          '📅 Aplicar a ${_diasSelecionados.length} dias',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Selecione o evento para aplicar a todos os dias selecionados:',
+              style: TextStyle(fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            _buildOpcaoEventoMultiplo(
+              dialogContext,
+              evento: 'FALTA',
+              icone: Icons.block,
+              cor: Colors.red,
+            ),
+            _buildOpcaoEventoMultiplo(
+              dialogContext,
+              evento: 'FOLGA',
+              icone: Icons.beach_access,
+              cor: Colors.green,
+            ),
+            const Divider(height: 24),
+            _buildOpcaoRemoverMultiplo(dialogContext),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOpcaoEventoMultiplo(
+    BuildContext dialogContext, {
+    required String evento,
+    required IconData icone,
+    required Color cor,
+  }) {
+    return InkWell(
+      onTap: () => _aplicarEventoMultiplo(dialogContext, evento),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(icone, color: cor, size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                evento,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
+            Icon(Icons.chevron_right, color: Colors.grey.shade400),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOpcaoRemoverMultiplo(BuildContext dialogContext) {
+    return InkWell(
+      onTap: () => _aplicarEventoMultiplo(dialogContext, null),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.red.shade50,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.red.shade300),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.delete_outline, color: Colors.red.shade700),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Remover ajustes (voltar ao normal)',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.red.shade700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // 🔥 SALVAR AJUSTES
+  // ============================================================
+
+  Future<void> _salvarAjuste(
+    BuildContext dialogContext,
+    RelatorioDiario dia,
+    String evento,
+  ) async {
+    Navigator.pop(dialogContext);
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      if (_relatorio!.funcionarioId.isEmpty) {
+        throw Exception('ID do funcionário está vazio!');
+      }
+
+      final ajuste = AjustePonto(
+        funcionarioId: _relatorio!.funcionarioId,
+        data: dia.data,
+        evento: evento,
+        observacao: 'Ajuste manual pelo administrador',
+        criadoPor: 'Admin',
+        criadoEm: DateTime.now(),
+        atualizadoEm: DateTime.now(),
+      );
+
+      await _ajusteService.salvarAjuste(ajuste);
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('✅ Dia marcado como $evento com sucesso!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      await _gerarRelatorio();
+
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('❌ Erro ao salvar ajuste: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _removerAjuste(
+    BuildContext dialogContext,
+    RelatorioDiario dia,
+  ) async {
+    Navigator.pop(dialogContext);
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      await _ajusteService.removerAjuste(
+        _relatorio!.funcionarioId,
+        dia.data,
+      );
+
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('✅ Ajuste removido com sucesso!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      await _gerarRelatorio();
+
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('❌ Erro ao remover ajuste: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  // ============================================================
+  // 🔥 APLICAR EVENTO A MÚLTIPLOS DIAS
+  // ============================================================
+
+  Future<void> _aplicarEventoMultiplo(
+    BuildContext dialogContext,
+    String? evento,
+  ) async {
+    Navigator.pop(dialogContext);
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final diasParaAplicar = _diasSelecionados.toList();
+      int sucessos = 0;
+      int erros = 0;
+
+      for (var dia in diasParaAplicar) {
+        try {
+          final data = DateTime(_anoSelecionado, _mesSelecionado, dia);
+
+          if (evento == null) {
+            await _ajusteService.removerAjuste(
+              _relatorio!.funcionarioId,
+              data,
+            );
+          } else {
+            final ajuste = AjustePonto(
+              funcionarioId: _relatorio!.funcionarioId,
+              data: data,
+              evento: evento,
+              observacao: 'Ajuste múltiplo pelo administrador',
+              criadoPor: 'Admin',
+              criadoEm: DateTime.now(),
+              atualizadoEm: DateTime.now(),
+            );
+            await _ajusteService.salvarAjuste(ajuste);
+          }
+          sucessos++;
+        } catch (e) {
+          erros++;
+          debugPrint('❌ Erro no dia $dia: $e');
+        }
+      }
+
+      setState(() {
+        _diasSelecionados.clear();
+        _modoSelecaoMultipla = false;
+      });
+
+      await _gerarRelatorio();
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '✅ $sucessos dias atualizados${erros > 0 ? ", $erros falhas" : ""}',
+          ),
+          backgroundColor: erros > 0 ? Colors.orange : Colors.green,
+        ),
+      );
+
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('❌ Erro ao aplicar evento múltiplo: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  // ============================================================
   // 💰 TOTAIS DO RELATÓRIO
+  // ============================================================
   Widget _buildTotaisRelatorio(RelatorioMensal relatorio) {
     final corHorasDevidas = relatorio.horasDevidas != '00:00'
         ? Colors.red
@@ -839,7 +1305,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🏷️ ITEM DE TOTAL
   Widget _buildTotalItem(String label, String value, Color color) {
     return Expanded(
       child: Container(
@@ -889,7 +1354,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
   }
 
-  // 🔥 CALCULAR DIFERENÇA ENTRE DOIS HORÁRIOS
   String _calcularDiferencaEntreHorarios(String inicio, String fim) {
     if (inicio.isEmpty || fim.isEmpty) return '00:00';
     try {
@@ -903,7 +1367,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // 🔥 SOMAR DOIS TEMPOS
   String _somarTempos(String tempo1, String tempo2) {
     final dur1 = _stringToDuration(tempo1);
     final dur2 = _stringToDuration(tempo2);
@@ -912,7 +1375,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
   }
 
   // ============================================================
-  // 🔥 EXPORTAR EXCEL - MULTIPLATAFORMA
+  // 🔥 EXPORTAR EXCEL
   // ============================================================
   void _exportarExcel() async {
     if (_relatorio == null) return;
@@ -1080,7 +1543,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🔗 OPÇÃO DE LINK
   Widget _buildLinkOption({
     required String titulo,
     required String link,
@@ -1117,7 +1579,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📋 COPIAR LINK
   void _copiarLink(String link) async {
     try {
       await Clipboard.setData(ClipboardData(text: link));
@@ -1143,7 +1604,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // 🌐 ABRIR LINK
   void _abrirLink(String link) async {
     try {
       final Uri url = Uri.parse(link);
@@ -1159,7 +1619,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // ❌ MOSTRAR ERRO
   void _mostrarErro(String titulo, String detalhe) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

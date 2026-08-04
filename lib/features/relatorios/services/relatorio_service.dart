@@ -2,10 +2,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/relatorio_model.dart';
 import 'package:app_ponto/features/relatorios/services/feriados_service.dart';
+import 'package:app_ponto/features/relatorios/services/ajuste_ponto_service.dart';
 import '../../ponto/models/registro_ponto_model.dart';
 
 class RelatorioService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final AjustePontoService _ajusteService = AjustePontoService();
 
   final Map<int, String> diasSemana = {
     1: 'Seg',
@@ -30,8 +32,8 @@ class RelatorioService {
   }) async {
     final registros = await _buscarRegistros(funcionarioId, mes, ano);
     final funcionario = await _buscarFuncionario(funcionarioId);
-    final dias = await _gerarDiasRelatorio(registros, mes, ano);
-    return _calcularTotais(dias, funcionario, mes, ano);
+    final dias = await _gerarDiasRelatorio(registros, mes, ano, funcionarioId);
+    return _calcularTotais(dias, funcionario, mes, ano, funcionarioId);
   }
 
   Future<List<RegistroPonto>> _buscarRegistros(
@@ -62,13 +64,22 @@ class RelatorioService {
     return doc.data() ?? {};
   }
 
+  // 🔥 FUNÇÃO CORRIGIDA: RECEBE funcionarioId E BUSCA AJUSTES
   Future<List<RelatorioDiario>> _gerarDiasRelatorio(
     List<RegistroPonto> registros,
     int mes,
     int ano,
+    String funcionarioId,
   ) async {
     final dias = <RelatorioDiario>[];
     final diasNoMes = DateTime(ano, mes + 1, 0).day;
+
+    // 🔥 BUSCAR TODOS OS AJUSTES DO MÊS DE UMA VEZ
+    final ajustesDoMes = await _ajusteService.buscarAjustesDoMes(
+      funcionarioId,
+      ano,
+      mes,
+    );
 
     for (int dia = 1; dia <= diasNoMes; dia++) {
       final data = DateTime(ano, mes, dia);
@@ -146,8 +157,14 @@ class RelatorioService {
       final isFeriado = FeriadosService.isFeriado(data);
       final nomeFeriado = isFeriado ? FeriadosService.getNomeFeriado(data) : null;
 
+      // 🔥 VERIFICAR SE TEM AJUSTE MANUAL PARA ESTE DIA
+      final eventoAjustado = ajustesDoMes[dia];
+
       String? evento;
-      if (isFeriado) {
+      if (eventoAjustado != null) {
+        // 🔥 PRIORIDADE: AJUSTE MANUAL DO ADMIN
+        evento = eventoAjustado;
+      } else if (isFeriado) {
         evento = 'FERIADO';
       } else if (entrada.id.isEmpty && diaSemana != 6 && diaSemana != 7) {
         evento = 'FALTA';
@@ -291,11 +308,13 @@ class RelatorioService {
     return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
   }
 
+  // 🔥 FUNÇÃO CORRIGIDA: RECEBE funcionarioId COMO PARÂMETRO
   RelatorioMensal _calcularTotais(
     List<RelatorioDiario> dias,
     Map<String, dynamic> funcionario,
     int mes,
     int ano,
+    String funcionarioId,
   ) {
     // 🔥 SOMA DAS COLUNAS
     Duration totalHorasDevidas = Duration.zero;
@@ -344,7 +363,7 @@ class RelatorioService {
     }
 
     return RelatorioMensal(
-      funcionarioId: funcionario['id'] ?? '',
+      funcionarioId: funcionarioId, // 🔥 CORRIGIDO: USA O ID RECEBIDO
       funcionarioNome: funcionario['nome'] ?? '',
       cargo: funcionario['cargo'] ?? '',
       mes: mes,
