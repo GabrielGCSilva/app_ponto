@@ -13,9 +13,8 @@ import '../models/ajuste_ponto_model.dart';
 import '../services/ajuste_ponto_service.dart';
 import '../../funcionario/providers/funcionario_provider.dart';
 
-// ============================================================
-// 📊 PÁGINA PRINCIPAL DE RELATÓRIOS
-// ============================================================
+
+// PÁGINA PRINCIPAL DE RELATÓRIOS
 class RelatoriosPage extends StatefulWidget {
   final String? funcionarioId;
   final int? mes;
@@ -27,11 +26,9 @@ class RelatoriosPage extends StatefulWidget {
   State<RelatoriosPage> createState() => _RelatoriosPageState();
 }
 
-// ============================================================
-// 📊 STATE DA PÁGINA DE RELATÓRIOS
-// ============================================================
+// STATE DA PÁGINA DE RELATÓRIOS
 class _RelatoriosPageState extends State<RelatoriosPage> {
-  // 🔥 VARIÁVEIS DE ESTADO
+  // VARIÁVEIS DE ESTADO
   String? _funcionarioSelecionado;
   int _mesSelecionado = DateTime.now().month;
   int _anoSelecionado = DateTime.now().year;
@@ -39,17 +36,15 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
   RelatorioMensal? _relatorio;
   bool _mostrarRelatorio = false;
 
-  // 🔥 SELEÇÃO MÚLTIPLA
+  // SELEÇÃO MÚLTIPLA
   bool _modoSelecaoMultipla = false;
   Set<int> _diasSelecionados = {};
 
-  // 🔥 SERVIÇOS
+  //SERVIÇOS
   final RelatorioService _service = RelatorioService();
   final AjustePontoService _ajusteService = AjustePontoService();
 
-  // ============================================================
-  // 🔥 CICLO DE VIDA
-  // ============================================================
+  // CICLO DE VIDA
   @override
   void initState() {
     super.initState();
@@ -67,9 +62,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // ============================================================
-  // 🔥 BUILD PRINCIPAL
-  // ============================================================
+  // BUILD PRINCIPAL
   @override
   Widget build(BuildContext context) {
     final funcionarioProvider = context.watch<FuncionarioProvider>();
@@ -96,11 +89,8 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 COMPONENTES DA UI
-  // ============================================================
-
-  // 📱 APP BAR
+  // COMPONENTES DA UI
+  // APP BAR
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       title: const Text('📊 Relatórios'),
@@ -128,7 +118,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📝 CABEÇALHO
+  // CABEÇALHO
   Widget _buildCabecalho() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +136,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🎯 FILTROS (SEM CARD)
+  // FILTROS (SEM CARD)
   Widget _buildFiltros(FuncionarioProvider funcionarioProvider) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -186,7 +176,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 👤 DROPDOWN FUNCIONÁRIO
+  // DROPDOWN FUNCIONÁRIO
   Widget _buildDropdownFuncionario(FuncionarioProvider funcionarioProvider) {
     return DropdownButtonFormField<String>(
       decoration: const InputDecoration(
@@ -211,7 +201,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📅 DROPDOWN MÊS
+  // DROPDOWN MÊS
   Widget _buildDropdownMes() {
     return DropdownButtonFormField<int>(
       decoration: const InputDecoration(
@@ -236,7 +226,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📆 DROPDOWN ANO
+  // DROPDOWN ANO
   Widget _buildDropdownAno() {
     return DropdownButtonFormField<int>(
       decoration: const InputDecoration(
@@ -261,7 +251,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🔍 BOTÃO GERAR
+  // BOTÃO GERAR
   Widget _buildBotaoGerar() {
     return ElevatedButton.icon(
       onPressed: _funcionarioSelecionado == null ? null : _gerarRelatorio,
@@ -285,7 +275,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🎯 BOTÕES DE AÇÃO
+  // BOTÕES DE AÇÃO
   Widget _buildBotoesAcao() {
     return Wrap(
       spacing: 12,
@@ -326,7 +316,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 🔘 BOTÃO DE AÇÃO GENÉRICO
+  // BOTÃO DE AÇÃO 
   Widget _buildActionButton({
     required IconData icon,
     required String label,
@@ -347,7 +337,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📊 CONTEÚDO PRINCIPAL - CORRIGIDO (SEM Expanded)
+  // CONTEÚDO PRINCIPAL 
   Widget _buildConteudoPrincipal() {
     if (_carregando) {
       return const Center(
@@ -399,10 +389,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 MÉTODOS DE NEGÓCIO
-  // ============================================================
-
+  // MÉTODOS DE NEGÓCIO
   String _getNomeMes(int mes) {
     const meses = [
       'Janeiro',
@@ -453,10 +440,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // ============================================================
-  // 🔥 SELEÇÃO MÚLTIPLA
-  // ============================================================
-
+  // SELEÇÃO MÚLTIPLA
   void _alternarModoSelecao() {
     setState(() {
       _modoSelecaoMultipla = !_modoSelecaoMultipla;
@@ -476,9 +460,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     });
   }
 
-  // ============================================================
-  // 📊 EXIBIR RELATÓRIO - CORRIGIDO
-  // ============================================================
+  // EXIBIR RELATÓRIO 
   Widget _buildRelatorio(RelatorioMensal relatorio) {
     return Card(
       elevation: 3,
@@ -543,7 +525,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📊 TABELA DO RELATÓRIO - CORRIGIDO
+  // TABELA DO RELATÓRIO
   Widget _buildTabelaRelatorio(RelatorioMensal relatorio) {
     return Container(
       decoration: BoxDecoration(
@@ -567,7 +549,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // 📋 COLUNAS DA TABELA
+  // COLUNAS DA TABELA
   List<DataColumn> _buildColunasTabela() {
     return const [
       DataColumn(
@@ -675,7 +657,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     ];
   }
 
-  // 🔥 LINHA DA TABELA COM CHECKBOX
+  // LINHA DA TABELA COM CHECKBOX
   DataRow _buildLinhaTabela(RelatorioDiario dia) {
     final horasDevidasDia = dia.horasDevidas;
     final horasExtrasDia = dia.horasExtras;
@@ -842,10 +824,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 DIALOG DE AJUSTE - INDIVIDUAL
-  // ============================================================
-
+  // DIALOG DE AJUSTE - INDIVIDUAL
   void _abrirDialogAjuste(RelatorioDiario dia) {
     final eventoAtual = dia.evento;
 
@@ -971,10 +950,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 DIALOG DE EVENTO MÚLTIPLO
-  // ============================================================
-
+  // DIALOG DE EVENTO MÚLTIPLO
   void _abrirDialogEventoMultiplo() {
     showDialog(
       context: context,
@@ -1082,10 +1058,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 SALVAR AJUSTES
-  // ============================================================
-
+  // SALVAR AJUSTES
   Future<void> _salvarAjuste(
     BuildContext dialogContext,
     RelatorioDiario dia,
@@ -1164,10 +1137,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // ============================================================
-  // 🔥 APLICAR EVENTO A MÚLTIPLOS DIAS
-  // ============================================================
-
+  // APLICAR EVENTO A MÚLTIPLOS DIAS
   Future<void> _aplicarEventoMultiplo(
     BuildContext dialogContext,
     String? evento,
@@ -1234,10 +1204,8 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
       );
     }
   }
-
-  // ============================================================
-  // 💰 TOTAIS DO RELATÓRIO
-  // ============================================================
+  
+  // TOTAIS DO RELATÓRIO
   Widget _buildTotaisRelatorio(RelatorioMensal relatorio) {
     final corHorasDevidas = relatorio.horasDevidas != '00:00'
         ? Colors.red
@@ -1329,10 +1297,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     );
   }
 
-  // ============================================================
-  // 🔥 UTILITÁRIOS
-  // ============================================================
-
+  // UTILITÁRIOS
   String _formatarData(DateTime data) {
     return '${data.day.toString().padLeft(2, '0')}/${data.month.toString().padLeft(2, '0')}';
   }
@@ -1374,9 +1339,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     return _durationToString(soma);
   }
 
-  // ============================================================
-  // 🔥 EXPORTAR EXCEL
-  // ============================================================
+  // EXPORTAR EXCEL
   void _exportarExcel() async {
     if (_relatorio == null) return;
 
@@ -1425,9 +1388,7 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
     }
   }
 
-  // ============================================================
-  // 🔥 COMPARTILHAR LINK
-  // ============================================================
+  // COMPARTILHAR LINK
   void _compartilharLink() {
     if (_relatorio == null) return;
 

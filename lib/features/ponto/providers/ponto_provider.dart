@@ -11,7 +11,7 @@ import 'package:geolocator/geolocator.dart';
 class PontoProvider extends ChangeNotifier {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // 🔥 INICIALIZAÇÃO LAZY
+  // INICIALIZAÇÃO LAZY
   LocalizacaoService? _localizacaoService;
   LocalizacaoService get localizacaoService {
     _localizacaoService ??= LocalizacaoService();
@@ -23,7 +23,7 @@ class PontoProvider extends ChangeNotifier {
   bool _carregando = false;
   String? _erro;
 
-  // 🔥 FLAG PARA EVITAR SINCRONIZAÇÃO CONCORRENTE
+  // FLAG PARA EVITAR SINCRONIZAÇÃO CONCORRENTE
   bool _sincronizando = false;
 
   List<RegistroPonto> get registros => _registros;
@@ -33,23 +33,23 @@ class PontoProvider extends ChangeNotifier {
   static const String _keyFilaPendentes = 'fila_pontos_pendentes';
   static const String _keyRegistrosCache = 'registros_cache';
 
-  // 🔥 CONSTRUTOR
+  // CONSTRUTOR
   PontoProvider() {
     _inicializar();
   }
 
-  // 🔥 INICIALIZAÇÃO
+  // INICIALIZAÇÃO
   Future<void> _inicializar() async {
     await _carregarFilaPendentes();
     await _carregarRegistrosCache();
     await _verificarInternet();
     _monitorarInternet();
 
-    // 🔥 CHAMAR carregarRegistros() PARA CRIAR O CACHE!
+    // CHAMAR carregarRegistros() PARA CRIAR O CACHE!
     await carregarRegistros();
   }
 
-  // 🔥 CARREGAR REGISTROS DO CACHE (SHAREDPREFERENCES)
+  // CARREGAR REGISTROS DO CACHE (SHAREDPREFERENCES)
   Future<void> _carregarRegistrosCache() async {
     try {
       debugPrint('🔍 [CACHE] === INICIANDO CARREGAMENTO ===');
@@ -76,7 +76,7 @@ class PontoProvider extends ChangeNotifier {
           '📋 [PONTO] Registros carregados do cache: ${_registros.length}',
         );
 
-        // 🔥 LOG DOS IDs PARA DEBUG
+        // LOG DOS IDs PARA DEBUG
         debugPrint(
           '🔍 [CACHE] IDs carregados: ${_registros.map((r) => r.id).toList()}',
         );
@@ -88,11 +88,11 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 SALVAR REGISTROS NO CACHE (SHAREDPREFERENCES)
+  // SALVAR REGISTROS NO CACHE (SHAREDPREFERENCES)
   Future<void> _salvarRegistrosCache() async {
     try {
-      debugPrint('💾 [CACHE] === INICIANDO SALVAMENTO ===');
-      debugPrint('💾 [CACHE] _registros.length = ${_registros.length}');
+      debugPrint('[CACHE] === INICIANDO SALVAMENTO ===');
+      debugPrint('[CACHE] _registros.length = ${_registros.length}');
 
       if (_registros.isEmpty) {
         debugPrint(
@@ -102,7 +102,7 @@ class PontoProvider extends ChangeNotifier {
       }
 
       final prefs = await SharedPreferences.getInstance();
-      // 🔥 SALVAR COM ID INCLUÍDO
+      // SALVAR COM ID INCLUÍDO
       final jsonString = jsonEncode(
         _registros.map((r) {
           return {'id': r.id, ...r.toFirestore()};
@@ -116,7 +116,7 @@ class PontoProvider extends ChangeNotifier {
 
       await prefs.setString(_keyRegistrosCache, jsonString);
 
-      // 🔥 VERIFICAR SE SALVOU
+      // VERIFICAR SE SALVOU
       final saved = prefs.getString(_keyRegistrosCache);
       debugPrint('💾 [CACHE] Verificação: saved é null? ${saved == null}');
       debugPrint(
@@ -128,7 +128,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 SALVAR CACHE FORÇADO (SOLUÇÃO DEFINITIVA)
+  // SALVAR CACHE FORÇADO (SOLUÇÃO DEFINITIVA)
   Future<void> salvarCacheAgora() async {
     try {
       if (_registros.isEmpty) {
@@ -137,7 +137,7 @@ class PontoProvider extends ChangeNotifier {
       }
 
       final prefs = await SharedPreferences.getInstance();
-      // 🔥 SALVAR COM ID INCLUÍDO
+      // SALVAR COM ID INCLUÍDO
       final jsonString = jsonEncode(
         _registros.map((r) {
           return {'id': r.id, ...r.toFirestore()};
@@ -152,7 +152,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 CARREGAR FILA PENDENTES
+  // CARREGAR FILA PENDENTES
   Future<void> _carregarFilaPendentes() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -169,7 +169,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 SALVAR FILA PENDENTES
+  // SALVAR FILA PENDENTES
   Future<void> _salvarFilaPendentes() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -181,7 +181,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 ADICIONAR NA FILA OFFLINE
+  // ADICIONAR NA FILA OFFLINE
   Future<void> _adicionarNaFila(RegistroPonto registro) async {
     await _carregarFilaPendentes();
 
@@ -194,7 +194,7 @@ class PontoProvider extends ChangeNotifier {
     debugPrint('📴 [PONTO] Registro adicionado à fila pendente');
   }
 
-  // 🔥 VERIFICAR INTERNET (com timeout)
+  // VERIFICAR INTERNET (com timeout)
   Future<bool> _verificarInternet() async {
     try {
       await _firestore
@@ -209,7 +209,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 MONITORAR INTERNET
+  // MONITORAR INTERNET
   void _monitorarInternet() {
     Connectivity().onConnectivityChanged.listen((
       List<ConnectivityResult> results,
@@ -225,7 +225,7 @@ class PontoProvider extends ChangeNotifier {
     });
   }
 
-  // 🔥 SALVAR NO FIRESTORE
+  // SALVAR NO FIRESTORE
   Future<void> _salvarNoFirestore(RegistroPonto registro) async {
     await _firestore
         .collection('registros_ponto')
@@ -233,7 +233,7 @@ class PontoProvider extends ChangeNotifier {
         .set(registro.toFirestore());
   }
 
-  // 🔥 CONVERTER ENDEREÇOS PENDENTES (QUANDO INTERNET VOLTAR)
+  // CONVERTER ENDEREÇOS PENDENTES (QUANDO INTERNET VOLTAR)
   Future<void> sincronizarEnderecosPendentes() async {
     final isOnline = await _verificarInternet();
     if (!isOnline) {
@@ -295,7 +295,7 @@ class PontoProvider extends ChangeNotifier {
     debugPrint('✅ [PONTO] Conversão de endereços concluída!');
   }
 
-  // 🔥 SINCRONIZAR FILA COM O FIRESTORE (COM VERIFICAÇÃO DE DUPLICATA)
+  // SINCRONIZAR FILA COM O FIRESTORE (COM VERIFICAÇÃO DE DUPLICATA)
   Future<void> _sincronizarFila() async {
     await _carregarFilaPendentes();
 
@@ -308,7 +308,7 @@ class PontoProvider extends ChangeNotifier {
       '🔄 [PONTO] Sincronizando ${_filaPendentes.length} registros...',
     );
 
-    // 🔥 FAZER UMA CÓPIA DA FILA PARA ITERAR
+    // FAZER UMA CÓPIA DA FILA PARA ITERAR
     final filaCopia = List<Map<String, dynamic>>.from(_filaPendentes);
     final List<Map<String, dynamic>> sincronizados = [];
 
@@ -319,7 +319,7 @@ class PontoProvider extends ChangeNotifier {
             registroData['id'] ??
             DateTime.now().millisecondsSinceEpoch.toString();
 
-        // 🔥 VERIFICAR SE O REGISTRO JÁ EXISTE NO FIRESTORE
+        // VERIFICAR SE O REGISTRO JÁ EXISTE NO FIRESTORE
         final doc = await _firestore
             .collection('registros_ponto')
             .doc(id)
@@ -345,7 +345,7 @@ class PontoProvider extends ChangeNotifier {
       }
     }
 
-    // 🔥 REMOVER APENAS OS ITENS SINCRONIZADOS
+    // REMOVER APENAS OS ITENS SINCRONIZADOS
     final idsSincronizados = sincronizados
         .map((s) => s['registro']['id'])
         .toSet();
@@ -361,7 +361,7 @@ class PontoProvider extends ChangeNotifier {
     );
   }
 
-  // 🔥 MÉTODO PARA SINCRONIZAR AO VOLTAR A INTERNET (COM BLOQUEIO)
+  // MÉTODO PARA SINCRONIZAR AO VOLTAR A INTERNET (COM BLOQUEIO)
   Future<void> sincronizarSeOnline() async {
     // 🔥 EVITAR SINCRONIZAÇÃO CONCORRENTE
     if (_sincronizando) {
@@ -392,15 +392,15 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 🔥 🔥 OBTER LOCALIZAÇÃO - VERIFICA PERMISSÃO E GPS PRIMEIRO 🔥 🔥 🔥
+  // OBTER LOCALIZAÇÃO - VERIFICA PERMISSÃO E GPS PRIMEIRO 
   Future<({double lat, double lng, String endereco, bool pendente})>
   _obterLocalizacao({
     double? latitude,
     double? longitude,
     String? endereco,
-    bool isAdmin = false, // 🔥 NOVO PARÂMETRO
+    bool isAdmin = false, 
   }) async {
-    // 🔥 SE FOR ADMIN, USA LOCALIZAÇÃO SIMULADA SEM VERIFICAR PERMISSÃO
+    // SE FOR ADMIN, USA LOCALIZAÇÃO SIMULADA SEM VERIFICAR PERMISSÃO
     if (isAdmin) {
       debugPrint('🖥️ [PONTO] Admin: usando localização simulada');
       return (
@@ -411,21 +411,21 @@ class PontoProvider extends ChangeNotifier {
       );
     }
 
-    // 🔥 🔥 🔥 VERIFICAR PERMISSÃO ANTES DE TUDO 🔥 🔥 🔥
+    // VERIFICAR PERMISSÃO ANTES DE TUDO
     final temPermissao = await localizacaoService.isLocationAvailable();
     if (!temPermissao) {
       debugPrint('📍 [PONTO] PERMISSÃO NEGADA - NÃO É POSSÍVEL REGISTRAR PONTO!');
       throw Exception('⚠️ Conceda permissão de localização para registrar o ponto!');
     }
 
-    // 🔥 VERIFICAR SE O GPS ESTÁ ATIVO
+    // VERIFICAR SE O GPS ESTÁ ATIVO
     final gpsAtivo = await Geolocator.isLocationServiceEnabled();
     if (!gpsAtivo) {
       debugPrint('📍 [PONTO] GPS DESLIGADO - NÃO É POSSÍVEL REGISTRAR PONTO!');
       throw Exception('⚠️ Ative o GPS para registrar o ponto!');
     }
 
-    // 🔥 PRIORIDADE 1: Localização recebida por parâmetro (da Home)
+    // PRIORIDADE 1: Localização recebida por parâmetro (da Home)
     if (latitude != null && longitude != null && endereco != null) {
       debugPrint('📍 [PONTO] Usando localização recebida por parâmetro');
       return (
@@ -436,7 +436,7 @@ class PontoProvider extends ChangeNotifier {
       );
     }
 
-    // 🔥 BUSCAR LOCALIZAÇÃO
+    // BUSCAR LOCALIZAÇÃO
     try {
       debugPrint('📍 [PONTO] Buscando localização do service...');
       final localizacao = await localizacaoService.getLocalizacaoCompleta();
@@ -452,12 +452,12 @@ class PontoProvider extends ChangeNotifier {
       debugPrint('⚠️ [PONTO] Erro ao obter localização: $e');
     }
 
-    // 🔥 SE CHEGOU AQUI, BLOQUEIA O PONTO
+    // SE CHEGOU AQUI, BLOQUEIA O PONTO
     debugPrint('📍 [PONTO] NÃO FOI POSSÍVEL OBTER LOCALIZAÇÃO - PONTO BLOQUEADO!');
     throw Exception('⚠️ Não foi possível obter sua localização. Tente novamente.');
   }
 
-  // 🔥 MÉTODO PRIVADO PARA BUSCAR REGISTROS DO PERÍODO
+  // MÉTODO PRIVADO PARA BUSCAR REGISTROS DO PERÍODO
   Future<List<RegistroPonto>> _buscarRegistrosDoPeriodo({
     required String funcionarioId,
     required DateTime inicio,
@@ -505,7 +505,7 @@ class PontoProvider extends ChangeNotifier {
       }),
     ];
 
-    // 🔥 LOG PARA DEBUG - ANTES DO FILTRO
+    // LOG PARA DEBUG - ANTES DO FILTRO
     debugPrint('🔍 [DEBUG] Registros antes do filtro:');
     for (var r in todosRegistros) {
       if (r.funcionarioId == funcionarioId) {
@@ -525,7 +525,7 @@ class PontoProvider extends ChangeNotifier {
     final registrosHoje = <RegistroPonto>[];
     final idsVistos = <String>{};
 
-    // 🔥 CONVERTER PARA O MESMO FUSO HORÁRIO
+    // CONVERTER PARA O MESMO FUSO HORÁRIO
     final inicioLocal = inicio.toLocal();
     final fimLocal = fim.toLocal();
 
@@ -550,7 +550,7 @@ class PontoProvider extends ChangeNotifier {
     return registrosHoje;
   }
 
-  // 🔥 BUSCAR REGISTROS DO DIA
+  // BUSCAR REGISTROS DO DIA
   Future<List<RegistroPonto>> buscarRegistrosDoDia(String funcionarioId) async {
     final hoje = DateTime.now();
     final inicioDia = DateTime(hoje.year, hoje.month, hoje.day);
@@ -563,7 +563,7 @@ class PontoProvider extends ChangeNotifier {
     );
   }
 
-  // 🔥 BUSCAR REGISTROS DO DIA ESPECÍFICO
+  // BUSCAR REGISTROS DO DIA ESPECÍFICO
   Future<List<RegistroPonto>> buscarRegistrosDoDiaEspecifico(
     String funcionarioId,
     DateTime data,
@@ -578,7 +578,7 @@ class PontoProvider extends ChangeNotifier {
     );
   }
 
-  // 🔥 CARREGAR REGISTROS - VERSÃO DEFINITIVA
+  // CARREGAR REGISTROS - VERSÃO DEFINITIVA
   Future<void> carregarRegistros({String? funcionarioId}) async {
     debugPrint('🚨🚨🚨 ENTROU NO carregarRegistros NOVO 🚨🚨🚨');
     _carregando = true;
@@ -586,10 +586,10 @@ class PontoProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 🔥 CARREGAR FILA PENDENTES
+      // CARREGAR FILA PENDENTES
       await _carregarFilaPendentes();
 
-      // 🔥 VERIFICAR INTERNET
+      // VERIFICAR INTERNET
       final isOnline = await _verificarInternet();
 
       if (isOnline) {
@@ -643,7 +643,7 @@ class PontoProvider extends ChangeNotifier {
         await _carregarRegistrosCache();
       }
 
-      // 🔥 ADICIONAR REGISTROS DA FILA
+      // ADICIONAR REGISTROS DA FILA
       if (_filaPendentes.isNotEmpty) {
         debugPrint(
           '📋 [PONTO] Adicionando ${_filaPendentes.length} registros pendentes...',
@@ -665,7 +665,7 @@ class PontoProvider extends ChangeNotifier {
         debugPrint('✅ ${_filaPendentes.length} registros da fila adicionados');
       }
 
-      // 🔥 SALVAR CACHE FORÇADO
+      // SALVAR CACHE FORÇADO
       debugPrint(
         '💾 [PONTO] FORÇANDO salvamento de ${_registros.length} registros...',
       );
@@ -680,7 +680,7 @@ class PontoProvider extends ChangeNotifier {
       notifyListeners();
       debugPrint('❌ Erro ao carregar registros: $e');
 
-      // 🔥 FALLBACK DE EMERGÊNCIA
+      // FALLBACK DE EMERGÊNCIA
       await _carregarRegistrosCache();
       if (_registros.isNotEmpty) {
         debugPrint(
@@ -692,7 +692,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 REGISTRAR PONTO
+  // REGISTRAR PONTO
   Future<void> registrarPonto({
     required String funcionarioId,
     required String funcionarioNome,
@@ -717,12 +717,12 @@ class PontoProvider extends ChangeNotifier {
 
       final DateTime dataHoraRegistro = dataHora ?? DateTime.now();
 
-      // 🔥 PASSAR isAdmin PARA _obterLocalizacao
+      // PASSAR isAdmin PARA _obterLocalizacao
       final localizacao = await _obterLocalizacao(
         latitude: latitude,
         longitude: longitude,
         endereco: endereco,
-        isAdmin: isAdmin, // 🔥 PASSA O PARÂMETRO
+        isAdmin: isAdmin, // PASSA O PARÂMETRO
       );
 
       final inicioDia = DateTime(
@@ -738,7 +738,7 @@ class PontoProvider extends ChangeNotifier {
         fim: fimDia,
       );
 
-      // 🔥 VALIDAR REGRAS DE NEGÓCIO
+      // VALIDAR REGRAS DE NEGÓCIO
       final validacao = ValidacaoPontoService.validar(
         tipo: tipo,
         registrosHoje: registrosHoje,
@@ -746,7 +746,7 @@ class PontoProvider extends ChangeNotifier {
         isSobrescrevendo: sobrescrever,
       );
 
-      // 🔥 Se for Admin e precisa confirmar, EXIBE DIÁLOGO
+      // Se for Admin e precisa confirmar, EXIBE DIÁLOGO
       if (isAdmin && validacao.precisaConfirmar && context != null) {
         debugPrint(
           '📝 [PONTO] Admin detectado, exibindo diálogo de confirmação...',
@@ -924,8 +924,8 @@ class PontoProvider extends ChangeNotifier {
         enderecoPendente: localizacao.pendente,
       );
 
-      // 🔥 VERIFICAR SE O REGISTRO JÁ EXISTE NO CACHE (EVITAR DUPLICATAS)
-      // 🔥 SÓ VERIFICAR SE NÃO ESTIVER SOBRESCREVENDO
+      // VERIFICAR SE O REGISTRO JÁ EXISTE NO CACHE (EVITAR DUPLICATAS)
+      // SÓ VERIFICAR SE NÃO ESTIVER SOBRESCREVENDO
       if (!sobrescrever) {
         final registroExistente = _registros.any(
           (r) =>
@@ -976,7 +976,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 MÉTODO AUXILIAR PARA FORMATAR DATA
+  // MÉTODO AUXILIAR PARA FORMATAR DATA
   String _formatarData(DateTime data) {
     final meses = [
       'Janeiro',
@@ -995,7 +995,7 @@ class PontoProvider extends ChangeNotifier {
     return '${data.day} de ${meses[data.month - 1]} de ${data.year} às ${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}';
   }
 
-  // 🔥 BUSCAR REGISTROS POR FUNCIONÁRIO
+  // BUSCAR REGISTROS POR FUNCIONÁRIO
   Future<List<RegistroPonto>> buscarRegistrosPorFuncionario(
     String funcionarioId,
   ) async {
@@ -1015,7 +1015,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 BUSCAR REGISTROS POR PERÍODO
+  // BUSCAR REGISTROS POR PERÍODO
   Future<List<RegistroPonto>> buscarRegistrosPorPeriodo({
     required DateTime inicio,
     required DateTime fim,
@@ -1042,7 +1042,7 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 DELETAR REGISTRO
+  // DELETAR REGISTRO
   Future<void> deletarRegistro(String registroId) async {
     try {
       await _firestore.collection('registros_ponto').doc(registroId).delete();
@@ -1056,9 +1056,9 @@ class PontoProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 MÉTODO PÚBLICO PARA FORÇAR SINCRONIZAÇÃO (COM BLOQUEIO)
+  // MÉTODO PÚBLICO PARA FORÇAR SINCRONIZAÇÃO (COM BLOQUEIO)
   Future<void> sincronizarPendentes() async {
-    // 🔥 EVITAR SINCRONIZAÇÃO CONCORRENTE
+    // EVITAR SINCRONIZAÇÃO CONCORRENTE
     if (_sincronizando) {
       debugPrint('⚠️ [PONTO] Sincronização já em andamento, ignorando...');
       return;

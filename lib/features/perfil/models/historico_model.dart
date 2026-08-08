@@ -45,7 +45,6 @@ class HistoricoDia {
     : totalHoras = Duration.zero;
 
   String get label {
-    // 🔥 ORDEM CORRETA: começa com Segunda (weekday = 1)
     final diasSemana = [
       'Segunda', // weekday = 1 → índice 0
       'Terça', // weekday = 2 → índice 1

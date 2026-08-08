@@ -34,7 +34,7 @@ class _RegistroPontoMobilePageState extends State<RegistroPontoMobilePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '📝 Selecione o tipo de registro',
+              'Selecione o tipo de registro',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -179,9 +179,8 @@ class _RegistroPontoMobilePageState extends State<RegistroPontoMobilePage> {
     );
   }
 
-  // 🔥 MÉTODO PRINCIPAL - CORRIGIDO
   Future<void> _registrarPonto(TipoPonto tipo) async {
-    // 🔥 Guardar referências ANTES do async
+    // Guardar referências ANTES do async
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final pontoProvider = Provider.of<PontoProvider>(context, listen: false);
@@ -202,18 +201,18 @@ class _RegistroPontoMobilePageState extends State<RegistroPontoMobilePage> {
 
       final funcionarioId = usuario['id'] ?? '';
 
-      // 🔥 FORÇAR RECARREGAR DO FIRESTORE
+      // FORÇAR RECARREGAR DO FIRESTORE
       await funcionarioProvider.carregarFuncionarios();
 
-      // 🔥 VERIFICAR SE O FUNCIONÁRIO ESTÁ ATIVO
+      // VERIFICAR SE O FUNCIONÁRIO ESTÁ ATIVO
       final funcionario = funcionarioProvider.buscarPorId(funcionarioId);
       final podeBater = funcionarioProvider.podeBaterPonto(funcionarioId);
       final isAdmin = funcionario?.isAdmin ?? false;
 
-      // 🔥 SE FOR ADMIN DESATIVADO, FORÇAR LOGOUT
+      // SE FOR ADMIN DESATIVADO, FORÇAR LOGOUT
 if (!podeBater) {
   if (isAdmin) {
-    // 🔥 Forçar logout do Admin desativado
+    // Forçar logout do Admin desativado
     await FirebaseAuth.instance.signOut();
     if (mounted) {
       messenger.showSnackBar(
@@ -239,7 +238,6 @@ if (!podeBater) {
   }
 }
 
-      // 🔥 TENTAR REGISTRAR PONTO (pode lançar erro de duplicado)
       try {
         await pontoProvider.registrarPonto(
           funcionarioId: funcionarioId,
@@ -261,7 +259,7 @@ if (!podeBater) {
       } catch (e) {
         final mensagem = e.toString();
 
-        // 🔥 VERIFICAR SE É ERRO DE PONTO DUPLICADO
+        // VERIFICAR SE É ERRO DE PONTO DUPLICADo
         if (mensagem.contains('já registrado hoje') && mounted) {
           // 🔥 PERGUNTAR SE QUER SOBRESCREVER (SÓ ADMIN)
           if (isAdmin) {
@@ -304,7 +302,7 @@ if (!podeBater) {
     }
   }
 
-  // 🔥 DIALOG PARA SOBRESCREVER PONTO (APENAS ADMIN)
+  // DIALOG PARA SOBRESCREVER PONTO (APENAS ADMIN)
   void _mostrarDialogSobrescrever(
     BuildContext context,
     TipoPonto tipo,
@@ -361,13 +359,13 @@ if (!podeBater) {
               Navigator.pop(dialogContext);
 
               try {
-                // 🔥 SOBRESCREVER O PONTO
+                // SOBRESCREVER O PONTO
                 await pontoProvider.registrarPonto(
                   funcionarioId: funcionarioId,
                   funcionarioNome: funcionarioNome,
                   tipo: tipo,
                   metodoAutenticacao: 'Senha (Admin)',
-                  sobrescrever: true, // 🔥 SOBRESCREVER!
+                  sobrescrever: true, 
                 );
 
                 if (mounted) {

@@ -14,7 +14,7 @@ class Funcionario {
   final String? fotoPath;
   final DateTime? dataExclusao;
   final bool isAdmin;
-  final bool primeiroLogin; // 🔥 NOVO
+  final bool primeiroLogin; 
 
   Funcionario({
     required this.id,
@@ -32,7 +32,7 @@ class Funcionario {
     this.fotoPath,
     this.dataExclusao,
     this.isAdmin = false,
-    this.primeiroLogin = true, // 🔥 NOVO - PADRÃO TRUE
+    this.primeiroLogin = true, 
   });
 
   Map<String, dynamic> toFirestore() {
@@ -51,7 +51,7 @@ class Funcionario {
       'fotoPath': fotoPath,
       'dataExclusao': dataExclusao?.toIso8601String(),
       'isAdmin': isAdmin,
-      'primeiroLogin': primeiroLogin, // 🔥 ADICIONAR
+      'primeiroLogin': primeiroLogin, 
     };
   }
 
@@ -74,7 +74,7 @@ class Funcionario {
           ? DateTime.parse(data['dataExclusao'])
           : null,
       isAdmin: data['isAdmin'] ?? false,
-      primeiroLogin: data['primeiroLogin'] ?? true, // 🔥 ADICIONAR
+      primeiroLogin: data['primeiroLogin'] ?? true, 
     );
   }
 }

@@ -14,9 +14,9 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // 🔥 Inicializar notificações
+  // Inicializar notificações
   Future<void> init() async {
-    // 🔥 Solicitar permissão
+    // Solicitar permissão
     NotificationSettings settings = await _fcm.requestPermission(
       alert: true,
       badge: true,
@@ -24,27 +24,27 @@ class NotificationService {
     );
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      // 🔥 Registrar token
+      // Registrar token
       await registrarToken();
 
-      // 🔥 Escutar mensagens em primeiro plano
+      // Escutar mensagens em primeiro plano
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         _mostrarNotificacaoLocal(message);
       });
 
-      // 🔥 Escutar quando o app é aberto pela notificação
+      // Escutar quando o app é aberto pela notificação
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         _handleNotificationTap(message);
       });
 
-      // 🔥 Escutar quando o app é iniciado por uma notificação
+      // escutar quando o app é iniciado por uma notificação
       RemoteMessage? initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
         _handleNotificationTap(initialMessage);
       }
     }
 
-    // 🔥 Inicializar notificações locais
+    // Inicializar notificações locais
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     const DarwinInitializationSettings iosSettings =
@@ -56,7 +56,7 @@ class NotificationService {
     await _localNotifications.initialize(initSettings);
   }
 
-  // 🔥 Registrar token no Firestore
+  // Registrar token no Firestore
   Future<void> registrarToken() async {
     try {
       final token = await _fcm.getToken();
@@ -76,7 +76,7 @@ class NotificationService {
     }
   }
 
-  // 🔥 Remover token (logout)
+  // Remover token (logout)
   Future<void> removerToken() async {
     try {
       final token = await _fcm.getToken();
@@ -89,7 +89,7 @@ class NotificationService {
     }
   }
 
-  // 🔥 Mostrar notificação local
+  // Mostrar notificação local
   void _mostrarNotificacaoLocal(RemoteMessage message) {
     final notification = message.notification;
     if (notification == null) return;
@@ -122,11 +122,7 @@ class NotificationService {
       details,
     );
   }
-
-  // 🔥 Lidar com clique na notificação
   void _handleNotificationTap(RemoteMessage message) {
     debugPrint('📱 Notificação clicada: ${message.data}');
-    // 🔥 Navegar para a tela apropriada
-    // Exemplo: se a notificação for de alerta de ponto, abrir a tela de registro
   }
 }

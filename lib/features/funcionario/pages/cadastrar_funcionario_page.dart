@@ -19,9 +19,7 @@ class CadastrarFuncionarioPage extends StatefulWidget {
 class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
   final _formKey = GlobalKey<FormState>();
 
-  // ============================================================
-  // 1️⃣ CONTROLLERS
-  // ============================================================
+  // CONTROLLERS
   final nomeController = TextEditingController();
   final emailController = TextEditingController();
   final telefoneController = TextEditingController();
@@ -33,18 +31,15 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
   final senhaController = TextEditingController();
   final confirmarSenhaController = TextEditingController(); // 🔥 NOVO
 
-  // ============================================================
-  // 2️⃣ VARIÁVEIS DE ESTADO
-  // ============================================================
+  // VARIÁVEIS DE ESTADO
   DateTime? dataNascimento;
   DateTime? dataAdmissao;
   bool ativo = true;
   bool _isAdmin = false;
   bool _carregando = false;
 
-  // ============================================================
-  // 3️⃣ GETTERS
-  // ============================================================
+  
+  // GETTERS
   String get _senhaPadrao {
     final iniciais = nomeController.text.isNotEmpty
         ? nomeController.text
@@ -56,9 +51,7 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     return '$iniciais@$ano';
   }
 
-  // ============================================================
-  // 4️⃣ VALIDADORES
-  // ============================================================
+  // VALIDADORES
   String? campoObrigatorio(String? valor, String campo) {
     if (valor == null || valor.trim().isEmpty) {
       return 'Informe $campo';
@@ -66,7 +59,7 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     return null;
   }
 
-  // 🔥 NOVO: Validador de matrícula (não pode repetir)
+  // Validador de matrícula (não pode repetir)
   String? _validarMatricula(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Informe a matrícula';
@@ -78,7 +71,7 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     return null;
   }
 
-  // 🔥 NOVO: Validador de confirmação de senha
+  // Validador de confirmação de senha
   String? _validarConfirmarSenha(String? value) {
     final senha = senhaController.text.trim();
     
@@ -97,10 +90,7 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     return null;
   }
 
-
-  // ============================================================
-  // 5️⃣ MÉTODOS DE DATA
-  // ============================================================
+  // MÉTODOS DE DATA
   Future selecionarDataNascimento() async {
     final data = await showDatePicker(
       context: context,
@@ -132,9 +122,8 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
         '${data.year}';
   }
 
-  // ============================================================
-  // 6️⃣ MÉTODO SALVAR
-  // ============================================================
+
+  // MÉTODO SALVAR
   Future<void> _salvarFuncionario() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -291,9 +280,8 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     });
   }
 
-  // ============================================================
-  // 7️⃣ BUILD
-  // ============================================================
+
+  // BUILD
   @override
   Widget build(BuildContext context) {
     return AppLayout(
@@ -477,7 +465,7 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
                               labelText: 'Matrícula',
                               border: OutlineInputBorder(),
                             ),
-                            validator: _validarMatricula, // 🔥 NOVO
+                            validator: _validarMatricula, 
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -634,15 +622,12 @@ class _CadastrarFuncionarioPageState extends State<CadastrarFuncionarioPage> {
     );
   }
 
-  // ============================================================
-  // 8️⃣ DISPOSE
-  // ============================================================
   @override
   void dispose() {
     nomeController.dispose();
     emailController.dispose();
     senhaController.dispose();
-    confirmarSenhaController.dispose(); // 🔥 NOVO
+    confirmarSenhaController.dispose();
     telefoneController.dispose();
     cargoController.dispose();
     rgController.dispose();

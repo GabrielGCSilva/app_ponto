@@ -13,7 +13,6 @@ class RelatorioDiario {
   final bool isFeriado;
   final String? nomeFeriado;
 
-  // 🔥 NOVOS CAMPOS PARA AS COLUNAS
   final String horasDevidas;
   final String horasExtras;
   final String extra60;
@@ -33,7 +32,7 @@ class RelatorioDiario {
     required this.localizacaoSaida,
     this.isFeriado = false,
     this.nomeFeriado,
-    // 🔥 NOVOS PARÂMETROS COM VALOR PADRÃO
+
     this.horasDevidas = '00:00',
     this.horasExtras = '00:00',
     this.extra60 = '00:00',
@@ -94,7 +93,7 @@ class RelatorioMensal {
   });
 }
 
-// 🔥 Utilitário para calcular horas
+// Utilitário para calcular horas
 class CalculadoraHoras {
   static Duration stringToDuration(String str) {
     if (str.isEmpty || str == '00:00') return Duration.zero;

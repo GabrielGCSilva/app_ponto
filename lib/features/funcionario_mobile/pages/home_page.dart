@@ -36,7 +36,7 @@ class _HomePageState extends State<HomePage>
   TipoPonto? _tipoSelecionado;
   final bool _registrando = false;
 
-  // 🔥 CENTRO PADRÃO (SÃO PAULO) - FIXO
+  // CENTRO PADRÃO (SÃO PAULO) - FIXO
   static const LatLng _centroPadrao = LatLng(-23.5505, -46.6333);
 
   @override
@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage>
     super.dispose();
   }
 
-  // 🔥 DETECTAR QUANDO O APP VOLTA PARA PRIMEIRO PLANO
+  // DETECTAR QUANDO O APP VOLTA PARA PRIMEIRO PLANO
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -127,7 +127,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  // 🔥 OBTER LOCALIZAÇÃO COMPLETA
+  // OBTER LOCALIZAÇÃO COMPLETA
   Future<void> _obterLocalizacaoCompleta() async {
     if (_buscando) {
       debugPrint('⚠️ [HOME] Já está buscando localização');
@@ -137,7 +137,7 @@ class _HomePageState extends State<HomePage>
     try {
       _buscando = true;
 
-      // 🔥 PASSO 1: Verificar permissão
+      // PASSO 1: Verificar permissão
       final disponivel = await _localizacaoService.isLocationAvailable();
 
       if (!disponivel) {
@@ -154,18 +154,18 @@ class _HomePageState extends State<HomePage>
         _permicaoNegada = false;
       });
 
-      // 🔥 PASSO 2: Última posição conhecida (INSTANTÂNEO)
+      // PASSO 2: Última posição conhecida (INSTANTÂNEO)
       final lastPosition = await Geolocator.getLastKnownPosition();
 
       if (lastPosition != null) {
         debugPrint('📍 [HOME] Última posição: ${lastPosition.latitude}, ${lastPosition.longitude}');
         _atualizarMapa(lastPosition);
 
-        // 🔥 BUSCAR ENDEREÇO IMEDIATAMENTE
+        // BUSCAR ENDEREÇO IMEDIATAMENTE
         await _buscarEnderecoEmBackground(lastPosition);
       }
 
-      // 🔥 PASSO 3: Stream de posição
+      // PASSO 3: Stream de posição
       _escutarStreamPosicao();
 
     } catch (e) {
@@ -178,7 +178,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  // 🔥 ESCUTAR STREAM DE POSIÇÃO (EM TEMPO REAL)
+  // ESCUTAR STREAM DE POSIÇÃO (EM TEMPO REAL)
   Future<void> _escutarStreamPosicao() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  // 🔥 FALLBACK: BUSCAR POSIÇÃO ATUAL
+  // FALLBACK: BUSCAR POSIÇÃO ATUAL
   Future<void> _buscarPosicaoAtualFallback() async {
     try {
       debugPrint('🔄 [HOME] Fallback: getCurrentPosition');
@@ -265,7 +265,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  // 🔥 ATUALIZAR MAPA COM NOVA POSIÇÃO
+  // ATUALIZAR MAPA COM NOVA POSIÇÃO
   void _atualizarMapa(Position position) {
     if (!mounted) return;
 
@@ -284,7 +284,7 @@ class _HomePageState extends State<HomePage>
     });
   }
 
-  // 🔥 BUSCAR ENDEREÇO EM BACKGROUND
+  // BUSCAR ENDEREÇO EM BACKGROUND
   Future<void> _buscarEnderecoEmBackground(Position position) async {
     try {
       final endereco = await _localizacaoService.getEnderecoCompleto(
@@ -308,7 +308,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  // 🔥 SOLICITAR PERMISSÃO NOVAMENTE
+  // SOLICITAR PERMISSÃO NOVAMENTE
   Future<void> _solicitarPermissaoNovamente() async {
     // 🔥 TENTAR ABRIR CONFIGURAÇÕES DO GPS
     try {
@@ -316,7 +316,7 @@ class _HomePageState extends State<HomePage>
     } catch (e) {
       debugPrint('⚠️ [HOME] Erro ao abrir configurações: $e');
     }
-    // 🔥 O didChangeAppLifecycleState vai detectar a volta
+    // O didChangeAppLifecycleState vai detectar a volta
     // e chamar _verificarPermissaoAoVoltar()
   }
 
@@ -352,7 +352,7 @@ class _HomePageState extends State<HomePage>
     });
   }
 
-  // 🔥 SELECIONAR TIPO DE PONTO - COM VERIFICAÇÃO DE PERMISSÃO
+  // SELECIONAR TIPO DE PONTO - COM VERIFICAÇÃO DE PERMISSÃO
   Future<void> _selecionarTipoPonto(TipoPonto tipo) async {
     _toggleCard();
 
@@ -373,7 +373,7 @@ class _HomePageState extends State<HomePage>
       return;
     }
 
-    // 🔥 VERIFICAR SE A LOCALIZAÇÃO ESTÁ DISPONÍVEL
+    // VERIFICAR SE A LOCALIZAÇÃO ESTÁ DISPONÍVEL
     final disponivel = await _localizacaoService.isLocationAvailable();
     if (!disponivel) {
       if (currentContext.mounted) {
@@ -396,7 +396,7 @@ class _HomePageState extends State<HomePage>
             tipoPonto: tipo,
             funcionarioId: usuario['id'] ?? '',
             funcionarioNome: usuario['nome'] ?? 'Funcionário',
-            // 🔥 SÓ PASSAR LOCALIZAÇÃO SE ESTIVER DISPONÍVEL
+            // SÓ PASSAR LOCALIZAÇÃO SE ESTIVER DISPONÍVEL
             latitude: _localizacaoDisponivel ? _localizacaoAtual?.latitude : null,
             longitude: _localizacaoDisponivel ? _localizacaoAtual?.longitude : null,
             endereco: _localizacaoDisponivel ? _enderecoAtual : null,

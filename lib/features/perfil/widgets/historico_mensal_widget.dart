@@ -12,7 +12,7 @@ class HistoricoMensalWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 🔥 CABEÇALHO DO MÊS (SEM TOTAL DE HORAS)
+        // CABEÇALHO DO MÊS (SEM TOTAL DE HORAS)
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           decoration: BoxDecoration(
@@ -30,7 +30,6 @@ class HistoricoMensalWidget extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              // 🔥 REMOVIDO O TOTAL DE HORAS
             ],
           ),
         ),

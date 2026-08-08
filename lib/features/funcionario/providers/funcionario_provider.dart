@@ -13,7 +13,7 @@ class FuncionarioProvider extends ChangeNotifier {
   List<Funcionario> get funcionariosInativos =>
       _funcionarios.where((f) => !f.ativo).toList();
 
-  // 🔥 Verificar se matrícula já existe
+  // Verificar se matrícula já existe
   bool matriculaExiste(String matricula, {String? idIgnorar}) {
     return _funcionarios.any((f) =>
         f.matricula == matricula && (idIgnorar == null || f.id != idIgnorar));
@@ -59,7 +59,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 BUSCAR FUNCIONÁRIO DO CACHE OFFLINE
+  // BUSCAR FUNCIONÁRIO DO CACHE OFFLINE
   Future<Funcionario?> buscarFuncionarioOffline(String id) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -101,7 +101,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 DESATIVAR
+  // DESATIVAR
   Future<void> desativar(String id) async {
     final index = _funcionarios.indexWhere((f) => f.id == id);
     if (index == -1) return;
@@ -134,7 +134,7 @@ class FuncionarioProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🔥 REATIVAR
+  // REATIVAR
   Future<void> reativar(String id) async {
     final index = _funcionarios.indexWhere((f) => f.id == id);
     if (index == -1) return;
@@ -167,7 +167,7 @@ class FuncionarioProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🔥 EXCLUIR TOTAL
+  // EXCLUIR TOTAL
   Future<void> excluirTotal(String id) async {
     final registros = await _firestore
         .collection('registros_ponto')
@@ -185,14 +185,14 @@ class FuncionarioProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // 🔥 VERIFICAR SE PODE BATER PONTO
+  // VERIFICAR SE PODE BATER PONTO
   bool podeBaterPonto(String id) {
     final funcionario = buscarPorId(id);
     if (funcionario == null) return false;
     return funcionario.ativo;
   }
 
-  // 🔥 ATUALIZAR FUNCIONÁRIO (AGORA SALVA NO FIRESTORE)
+  // ATUALIZAR FUNCIONÁRIO (AGORA SALVA NO FIRESTORE)
   Future<void> atualizar(
     String id, {
     String? nome,
@@ -229,7 +229,7 @@ class FuncionarioProvider extends ChangeNotifier {
       isAdmin: f.isAdmin,
     );
 
-    // 🔥 1. SALVAR NO FIRESTORE
+    // 1. SALVAR NO FIRESTORE
     try {
       final dados = <String, dynamic>{};
       if (nome != null) dados['nome'] = nome;
@@ -248,7 +248,7 @@ class FuncionarioProvider extends ChangeNotifier {
         await _firestore.collection('funcionarios').doc(id).update(dados);
       }
 
-      // 🔥 2. ATUALIZAR CACHE LOCAL
+      // 2. ATUALIZAR CACHE LOCAL
       _funcionarios[index] = funcionarioAtualizado;
       notifyListeners();
     } catch (e) {

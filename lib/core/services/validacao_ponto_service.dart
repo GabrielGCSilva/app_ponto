@@ -8,10 +8,8 @@ class ValidacaoPontoService {
     required bool isAdmin,
     required bool isSobrescrevendo,
   }) {
-    // 🔥 Verificar se já existe este tipo de ponto hoje
     final jaExiste = registrosHoje.any((r) => r.tipo == tipo);
-
-    // 🔥 1. PRIMEIRO: Se for admin e estiver sobrescrevendo, permitir DIRETO!
+    // Se for admin e estiver sobrescrevendo, permitir DIRETO!
     if (isAdmin && isSobrescrevendo) {
       return ValidationResult(
         permitido: true,
@@ -20,10 +18,10 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 2. SEGUNDO: Se for admin e já existe, perguntar se quer sobrescrever
+    //  Se for admin e já existe, perguntar se quer sobrescrever
     if (isAdmin && jaExiste) {
       return ValidationResult(
-        permitido: true, // 🔥 MUDANÇA: permite (antes era false)
+        permitido: true, 
         mensagem:
             '⚠️ Atenção: Este ponto já foi registrado hoje. '
             'Deseja sobrescrever o registro anterior?',
@@ -31,7 +29,7 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 3. TERCEIRO: Se não for admin e já existe, bloquear
+    // Se não for admin e já existe, bloquear
     if (jaExiste && !isAdmin) {
       return ValidationResult(
         permitido: false,
@@ -40,7 +38,7 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 Buscar registros existentes
+    // Buscar registros existentes
     final temEntrada = registrosHoje.any((r) => r.tipo == TipoPonto.entrada);
     final temSaidaAlmoco = registrosHoje.any(
       (r) => r.tipo == TipoPonto.saidaAlmoco,
@@ -49,7 +47,7 @@ class ValidacaoPontoService {
       (r) => r.tipo == TipoPonto.retornoAlmoco,
     );
 
-    // 🔥 Regra 1: Só pode bater "Saída para Almoço" se já bateu "Entrada"
+    // Só pode bater "Saída para Almoço" se já bateu "Entrada"
     if (tipo == TipoPonto.saidaAlmoco && !temEntrada) {
       return ValidationResult(
         permitido: false,
@@ -59,7 +57,7 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 Regra 2: Só pode bater "Retorno do Almoço" se já bateu "Saída para Almoço"
+    // Só pode bater "Retorno do Almoço" se já bateu "Saída para Almoço"
     if (tipo == TipoPonto.retornoAlmoco && !temSaidaAlmoco) {
       return ValidationResult(
         permitido: false,
@@ -69,7 +67,7 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 Regra 3: Só pode bater "Saída" se já bateu "Entrada"
+    // Só pode bater "Saída" se já bateu "Entrada"
     if (tipo == TipoPonto.saida && !temEntrada) {
       return ValidationResult(
         permitido: false,
@@ -79,7 +77,7 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 Regra 4: Se bateu "Saída para Almoço", precisa bater "Retorno" antes da "Saída"
+    // Se bateu "Saída para Almoço", precisa bater "Retorno" antes da "Saída"
     if (tipo == TipoPonto.saida && temSaidaAlmoco && !temRetornoAlmoco) {
       return ValidationResult(
         permitido: false,
@@ -90,7 +88,6 @@ class ValidacaoPontoService {
       );
     }
 
-    // 🔥 Tudo certo!
     return ValidationResult(
       permitido: true,
       mensagem: '✅ ${tipo.label} permitida!',

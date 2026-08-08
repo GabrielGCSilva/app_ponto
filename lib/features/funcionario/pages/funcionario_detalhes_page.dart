@@ -75,7 +75,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     _fotoPath = _funcionario.fotoPath;
   }
 
-  // ============ MÉTODOS DE FOTO ============
+  // MÉTODOS DE FOTO 
   Future<void> _selecionarFoto() async {
     final XFile? imagem = await _imagePicker.pickImage(
       source: ImageSource.gallery,
@@ -188,7 +188,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // ============ MÉTODOS DE EXCLUSÃO ============
+  // MÉTODOS DE EXCLUSÃO 
   void _confirmarExclusao() {
     showDialog(
       context: context,
@@ -404,7 +404,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     }
   }
 
-  // ============ MÉTODOS DE DESATIVAÇÃO/REATIVAÇÃO ============
+  // MÉTODOS DE DESATIVAÇÃO/REATIVAÇÃO 
   void _confirmarAlteracaoStatus(BuildContext context) {
     final provider = context.read<FuncionarioProvider>();
     final isAtivo = _funcionario.ativo;
@@ -471,10 +471,10 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
                   debugPrint('✅ [STATUS] provider.reativar() concluído!');
                 }
                 
-                // 🔥 FORÇAR RECARREGAMENTO
+                // FORÇAR RECARREGAMENTO
                 await provider.carregarFuncionarios();
                 
-                // 🔥 VERIFICAR NO FIRESTORE
+                // VERIFICAR NO FIRESTORE
                 final doc = await FirebaseFirestore.instance
                     .collection('funcionarios')
                     .doc(funcionarioId)
@@ -521,7 +521,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // ============ MÉTODOS DE EDIÇÃO ============
+  // MÉTODOS DE EDIÇÃO 
   void _salvarEdicao() async {
   if (!_formKey.currentState!.validate()) return;
 
@@ -535,7 +535,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     return;
   }
 
-  // 🔥 BLOQUEAR AUTO-DESATIVAÇÃO VIA EDIÇÃO
+  // BLOQUEAR AUTO-DESATIVAÇÃO VIA EDIÇÃO
   if (_isCurrentUser && !_ativo) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -550,7 +550,6 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
   final provider = context.read<FuncionarioProvider>();
 
   try {
-    // 🔥 AGORA COM AWAIT (porque o método agora é Future)
     await provider.atualizar(
       _funcionario.id,
       nome: _nomeController.text,
@@ -566,7 +565,6 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
       fotoPath: _fotoPath ?? _funcionario.fotoPath,
     );
     
-    // 🔥 RECARREGAR O CACHE PARA GARANTIR CONSISTÊNCIA
     await provider.carregarFuncionarios();
     
     if (mounted) {
@@ -594,7 +592,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
   }
 }
 
-  // ============ BUILD ============
+  // BUILD
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -651,7 +649,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // ============ WIDGETS DE VISUALIZAÇÃO ============
+  // WIDGETS DE VISUALIZAÇÃO
   Widget _buildVisualizacao() {
     return Column(
       children: [
@@ -788,7 +786,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
 
         const SizedBox(height: 16),
 
-                // 🔥 BOTÃO DESATIVAR (SÓ PARA OUTROS USUÁRIOS)
+                // BOTÃO DESATIVAR (SÓ PARA OUTROS USUÁRIOS)
                 if (!_isEditing && !_isCurrentUser)
           SizedBox(
             width: double.infinity,
@@ -921,7 +919,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // ============ FORMULÁRIO DE EDIÇÃO ============
+  // FORMULÁRIO DE EDIÇÃO 
   Widget _buildFormEdicao() {
     return Form(
       key: _formKey,
@@ -1036,7 +1034,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
           ),
           const SizedBox(height: 24),
 
-          // 🔥 MENSAGEM INFORMATIVA (SUBSTITUI O SWITCH)
+          // MENSAGEM INFORMATIVA (SUBSTITUI O SWITCH)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

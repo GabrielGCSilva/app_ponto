@@ -12,7 +12,7 @@ class Feriado {
 
 class FeriadosService {
   static final List<Feriado> _feriados = [
-    // 🔥 FERIADOS NACIONAIS
+    // FERIADOS NACIONAIS
     Feriado(dia: 1, mes: 1, nome: 'Confraternização Universal'),
     Feriado(dia: 21, mes: 4, nome: 'Tiradentes'),
     Feriado(dia: 1, mes: 5, nome: 'Dia do Trabalho'),
@@ -23,17 +23,17 @@ class FeriadosService {
     Feriado(dia: 20, mes: 11, nome: 'Consciência Negra'),
     Feriado(dia: 25, mes: 12, nome: 'Natal'),
 
-    // 🔥 FERIADO ESTADUAL (SÃO PAULO)
+    // FERIADO ESTADUAL (SÃO PAULO)
     Feriado(dia: 9, mes: 7, nome: 'Revolução Constitucionalista de 1932'),
 
-    // 🔥 FERIADOS MUNICIPAIS (VOTORANTIM)
+    // FERIADOS MUNICIPAIS (VOTORANTIM)
     Feriado(dia: 8, mes: 12, nome: 'Emancipação de Votorantim'),
 
-    // 🔥 CORPUS CHRISTI - DATA FIXA (04/06)
+    // CORPUS CHRISTI - DATA FIXA (04/06)
     Feriado(dia: 4, mes: 6, nome: 'Corpus Christi'),
   ];
 
-  // 🔥 FERIADO MÓVEL (Sexta-Feira Santa) - Mantido como cálculo automático
+  // FERIADO MÓVEL (Sexta-Feira Santa) - Mantido como cálculo automático
   static DateTime? _sextaFeiraSanta(int ano) {
     // Cálculo da Páscoa (algoritmo de Gauss)
     final a = ano % 19;
@@ -57,14 +57,14 @@ class FeriadosService {
   }
 
   static bool isFeriado(DateTime data, {bool incluirMoveis = true}) {
-    // 🔥 VERIFICAR FERIADOS FIXOS
+    // VERIFICAR FERIADOS FIXOS
     for (var feriado in _feriados) {
       if (feriado.isFeriado(data)) {
         return true;
       }
     }
 
-    // 🔥 VERIFICAR FERIADOS MÓVEIS (apenas Sexta-Feira Santa)
+    // VERIFICAR FERIADOS MÓVEIS (apenas Sexta-Feira Santa)
     if (incluirMoveis) {
       final sextaSanta = _sextaFeiraSanta(data.year);
       if (sextaSanta != null &&
@@ -78,14 +78,14 @@ class FeriadosService {
   }
 
   static String? getNomeFeriado(DateTime data) {
-    // 🔥 VERIFICAR FERIADOS FIXOS
+    // VERIFICAR FERIADOS FIXOS
     for (var feriado in _feriados) {
       if (feriado.isFeriado(data)) {
         return feriado.nome;
       }
     }
 
-    // 🔥 VERIFICAR FERIADOS MÓVEIS (apenas Sexta-Feira Santa)
+    // VERIFICAR FERIADOS MÓVEIS (apenas Sexta-Feira Santa)
     final sextaSanta = _sextaFeiraSanta(data.year);
     if (sextaSanta != null &&
         sextaSanta.day == data.day &&

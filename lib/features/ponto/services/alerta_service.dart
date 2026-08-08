@@ -5,7 +5,7 @@ import '../models/alerta_ponto_model.dart';
 class AlertaService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // 🔥 Verificar alertas de um funcionário
+  // Verificar alertas de um funcionário
   Future<List<AlertaPonto>> verificarAlertas(
     String funcionarioId,
     String funcionarioNome,
@@ -77,7 +77,7 @@ class AlertaService {
     return alertas;
   }
 
-  // 🔥 Verificar alertas para todos os funcionários
+  // Verificar alertas para todos os funcionários
   Future<List<AlertaPonto>> verificarTodosAlertas(
     List<Map<String, dynamic>> funcionarios,
   ) async {
@@ -96,7 +96,7 @@ class AlertaService {
     return todosAlertas;
   }
 
-  // 🔥 Buscar alertas não resolvidos
+  // Buscar alertas não resolvidos
   Future<List<AlertaPonto>> buscarAlertasNaoResolvidos() async {
     try {
       final snapshot = await _firestore
@@ -118,7 +118,7 @@ class AlertaService {
     }
   }
 
-  // 🔥 Marcar alerta como resolvido
+  // Marcar alerta como resolvido
   Future<void> marcarComoResolvido(String alertaId, String justificativa) async {
     try {
       await _firestore

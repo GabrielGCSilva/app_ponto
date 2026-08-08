@@ -30,7 +30,7 @@ void main() async {
     );
     debugPrint("2️⃣ Firebase inicializado");
 
-    // 🔥 CONFIGURAR FIRESTORE PARA USAR CACHE OFFLINE
+    // CONFIGURA FIRESTOR PARA USAR CACHE OFFLINE
     FirebaseFirestore.instance.settings = const Settings(
       persistenceEnabled: true,
       cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
@@ -73,18 +73,18 @@ class AppPonto extends StatelessWidget {
   Widget build(BuildContext context) {
     debugPrint("5️⃣ AppPonto build");
 
-    // 🔥 MONITORAR CONECTIVIDADE
+    // MONITORAR CONECTIVIDADE
     Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> results) {
       final isConnected = results.any((result) => result != ConnectivityResult.none);
       
       if (isConnected) {
-        debugPrint('📡 [APP] Internet reconectada! Sincronizando pendentes...');
+        debugPrint('[APP] Internet reconectada! Sincronizando pendentes...');
         try {
           final pontoProvider = Provider.of<PontoProvider>(context, listen: false);
           pontoProvider.sincronizarPendentes();
           pontoProvider.sincronizarEnderecosPendentes();
         } catch (e) {
-          debugPrint('❌ [APP] Erro ao sincronizar: $e');
+          debugPrint('[APP] Erro ao sincronizar: $e');
         }
       }
     });

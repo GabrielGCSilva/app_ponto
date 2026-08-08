@@ -16,7 +16,7 @@ class FuncionarioProvider extends ChangeNotifier {
   bool get carregando => _carregando;
   String? get erro => _erro;
 
-  // 🔥 Carregar funcionários do Firestore
+  // Carregar funcionários do Firestore
   Future<void> carregarFuncionarios() async {
     _carregando = true;
     _erro = null;
@@ -38,7 +38,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Adicionar funcionário
+  // Adicionar funcionário
   Future<void> adicionar(Funcionario funcionario) async {
     try {
       // 1. Upload da foto se existir
@@ -72,7 +72,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Atualizar funcionário
+  // Atualizar funcionário
   Future<void> atualizar(Funcionario funcionario) async {
     try {
       final dados = funcionario.toFirestore();
@@ -89,7 +89,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Remover funcionário
+  // Remover funcionário
   Future<void> remover(String id) async {
     try {
       await _firestore.collection('funcionarios').doc(id).delete();
@@ -101,7 +101,7 @@ class FuncionarioProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Buscar por ID
+  // Buscar por ID
   Funcionario? buscarPorId(String id) {
     try {
       return _funcionarios.firstWhere((f) => f.id == id);

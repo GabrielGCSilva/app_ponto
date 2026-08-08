@@ -41,7 +41,7 @@ extension TipoAlertaExtension on TipoAlerta {
   }
 }
 
-// 🔥 Função auxiliar para converter String para Enum
+// Função auxiliar para converter String para Enum
 TipoAlerta tipoAlertaFromString(String value) {
   switch (value) {
     case 'entradaAusente':
@@ -78,7 +78,7 @@ class AlertaPonto {
     DateTime? dataCriacao,
   }) : dataCriacao = dataCriacao ?? DateTime.now();
 
-  // 🔥 Converter para Map (Firestore)
+  // Converter para Map (Firestore)
   Map<String, dynamic> toFirestore() {
     return {
       'funcionarioId': funcionarioId,
@@ -91,7 +91,7 @@ class AlertaPonto {
     };
   }
 
-  // 🔥 Criar a partir do Map (Firestore)
+  // Criar a partir do Map (Firestore)
   factory AlertaPonto.fromFirestore(Map<String, dynamic> data, String id) {
     return AlertaPonto(
       id: id,
@@ -105,7 +105,7 @@ class AlertaPonto {
     );
   }
 
-  // 🔥 Formatar data para exibição
+  // Formatar data para exibição
   String get dataFormatada {
     return '${data.day.toString().padLeft(2, '0')}/'
         '${data.month.toString().padLeft(2, '0')}/'

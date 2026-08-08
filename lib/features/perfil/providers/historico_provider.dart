@@ -14,7 +14,7 @@ class HistoricoProvider extends ChangeNotifier {
   bool get carregando => _carregando;
   String? get erro => _erro;
 
-  // 🔥 CARREGAR HISTÓRICO DO FUNCIONÁRIO
+  // CARREGAR HISTÓRICO DO FUNCIONÁRIO
   Future<void> carregarHistorico(String funcionarioId) async {
     _carregando = true;
     _erro = null;
@@ -23,7 +23,7 @@ class HistoricoProvider extends ChangeNotifier {
     try {
       debugPrint('🔍 [HISTORICO] Buscando registros para funcionarioId: $funcionarioId');
 
-      // 🔥 Buscar todos os registros do funcionário (últimos 12 meses)
+      // Buscar todos os registros do funcionário (últimos 12 meses)
       final dataLimite = DateTime.now().subtract(const Duration(days: 365));
 
       final snapshot = await _firestore
@@ -49,7 +49,7 @@ class HistoricoProvider extends ChangeNotifier {
 
       debugPrint('✅ [HISTORICO] ${registros.length} registros carregados');
 
-      // 🔥 Agrupar por mês/ano
+      // Agrupar por mês/ano
       final Map<String, List<RegistroPonto>> grupos = {};
       for (var r in registros) {
         final chave = '${r.dataHora.year}-${r.dataHora.month}';
@@ -59,7 +59,7 @@ class HistoricoProvider extends ChangeNotifier {
         grupos[chave]!.add(r);
       }
 
-      // 🔥 Criar lista de meses
+      // Criar lista de meses
       _historico = grupos.entries.map((entry) {
         final partes = entry.key.split('-');
         final ano = int.parse(partes[0]);

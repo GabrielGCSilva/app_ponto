@@ -48,7 +48,7 @@ class _DashboardPageState extends State<DashboardPage> {
         .where((r) => r.dataHora.isAfter(inicioDia))
         .length;
 
-    // 🔥 Calcular horas extras (simples)
+    // Calcular horas extras (simples)
     final horasExtras = '0h';
 
     return AppLayout(
@@ -258,14 +258,12 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  // 🔥 MÉTODO CORRIGIDO - Busca o nome do funcionário pelo ID
-  // 🔥 MÉTODO CORRIGIDO
 Widget _buildRegistroItem(RegistroPonto registro) {
-  // 🔥 Buscar o funcionário pelo ID
+  // Buscar o funcionário pelo ID
   final funcionarioProvider = context.watch<FuncionarioProvider>();
   final funcionario = funcionarioProvider.buscarPorId(registro.funcionarioId);
   
-  // 🔥 Usar o nome do funcionário ou fallback (simplificado)
+  // Usar o nome do funcionário ou fallback (simplificado)
   final nome = funcionario?.nome ?? 'Funcionário';
   
   return Padding(

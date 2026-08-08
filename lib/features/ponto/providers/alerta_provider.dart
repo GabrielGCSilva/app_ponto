@@ -14,7 +14,7 @@ class AlertaProvider extends ChangeNotifier {
   String? get erro => _erro;
   int get totalAlertas => _alertas.where((a) => !a.resolvido).length;
 
-  // 🔥 Carregar alertas não resolvidos
+  // Carregar alertas não resolvidos
   Future<void> carregarAlertas() async {
     _carregando = true;
     _erro = null;
@@ -33,7 +33,7 @@ class AlertaProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Verificar alertas para todos os funcionários
+  // Verificar alertas para todos os funcionários
   Future<void> verificarAlertas(
     List<Map<String, dynamic>> funcionarios,
   ) async {
@@ -52,7 +52,7 @@ class AlertaProvider extends ChangeNotifier {
     }
   }
 
-  // 🔥 Resolver alerta
+  // Resolver alerta
   Future<void> resolverAlerta(String alertaId, String justificativa) async {
     try {
       await _alertaService.marcarComoResolvido(alertaId, justificativa);

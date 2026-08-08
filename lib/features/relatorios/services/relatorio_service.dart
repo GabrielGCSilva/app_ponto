@@ -64,7 +64,7 @@ class RelatorioService {
     return doc.data() ?? {};
   }
 
-  // 🔥 FUNÇÃO CORRIGIDA: RECEBE funcionarioId E BUSCA AJUSTES
+  // FUNÇÃO CORRIGIDA: RECEBE funcionarioId E BUSCA AJUSTES
   Future<List<RelatorioDiario>> _gerarDiasRelatorio(
     List<RegistroPonto> registros,
     int mes,
@@ -74,7 +74,7 @@ class RelatorioService {
     final dias = <RelatorioDiario>[];
     final diasNoMes = DateTime(ano, mes + 1, 0).day;
 
-    // 🔥 BUSCAR TODOS OS AJUSTES DO MÊS DE UMA VEZ
+    // BUSCAR TODOS OS AJUSTES DO MÊS DE UMA VEZ
     final ajustesDoMes = await _ajusteService.buscarAjustesDoMes(
       funcionarioId,
       ano,
@@ -157,14 +157,14 @@ class RelatorioService {
       final isFeriado = FeriadosService.isFeriado(data);
       final nomeFeriado = isFeriado ? FeriadosService.getNomeFeriado(data) : null;
 
-      // 🔥 VERIFICAR SE TEM AJUSTE MANUAL PARA ESTE DIA
+      // VERIFICAR SE TEM AJUSTE MANUAL PARA ESTE DIA
       final eventoAjustado = ajustesDoMes[dia];
 
       String? evento;
-      final isAjusteManual = eventoAjustado != null; // 🔥 NOVO
+      final isAjusteManual = eventoAjustado != null; 
 
       if (eventoAjustado != null) {
-        // 🔥 PRIORIDADE: AJUSTE MANUAL DO ADMIN
+        // PRIORIDADE: AJUSTE MANUAL DO ADMIN
         evento = eventoAjustado;
       } else if (isFeriado) {
         evento = 'FERIADO';
@@ -174,15 +174,15 @@ class RelatorioService {
         evento = 'FOLGA';
       }
 
-      // 🔥 CALCULAR TOTAL DO DIA (SÓ SE NÃO FOR AJUSTE MANUAL)
+      // CALCULAR TOTAL DO DIA (SÓ SE NÃO FOR AJUSTE MANUAL)
       Duration totalDuration = Duration.zero;
       String total = '00:00';
 
-      // 🔥 SE FOR AJUSTE MANUAL, PULA TODO O CÁLCULO
+      // SE FOR AJUSTE MANUAL, PULA TODO O CÁLCULO
       if (!isAjusteManual) {
-        // 🔥 VERIFICAR SE TEM ENTRADA
+        // VERIFICAR SE TEM ENTRADA
         if (entrada.id.isNotEmpty) {
-          // 🔥 CASO 1: TEM ENTRADA E SAÍDA
+          // CASO 1: TEM ENTRADA E SAÍDA
           if (saida.id.isNotEmpty) {
             final entradaHora = entrada.dataHora;
             final saidaHora = saida.dataHora;
@@ -201,7 +201,7 @@ class RelatorioService {
             total =
                 '${horas.toString().padLeft(2, '0')}:${minutos.toString().padLeft(2, '0')}';
           }
-          // 🔥 CASO 2: TEM ENTRADA E S.ALMOÇO (SEM R.ALMOÇO E SEM SAÍDA)
+          // CASO 2: TEM ENTRADA E S.ALMOÇO (SEM R.ALMOÇO E SEM SAÍDA)
           else if (saidaAlmoco.id.isNotEmpty && retornoAlmoco.id.isEmpty) {
             final entradaHora = entrada.dataHora;
             final saidaHora = saidaAlmoco.dataHora;
@@ -213,11 +213,11 @@ class RelatorioService {
             total =
                 '${horas.toString().padLeft(2, '0')}:${minutos.toString().padLeft(2, '0')}';
           }
-          // 🔥 CASO 3: TEM ENTRADA, S.ALMOÇO E R.ALMOÇO (SEM SAÍDA)
+          // CASO 3: TEM ENTRADA, S.ALMOÇO E R.ALMOÇO (SEM SAÍDA)
           else if (saidaAlmoco.id.isNotEmpty && retornoAlmoco.id.isNotEmpty && saida.id.isEmpty) {
             total = '00:00';
           }
-          // 🔥 CASO 4: TEM ENTRADA E R.ALMOÇO (SEM S.ALMOÇO E SEM SAÍDA)
+          // CASO 4: TEM ENTRADA E R.ALMOÇO (SEM S.ALMOÇO E SEM SAÍDA)
           else if (retornoAlmoco.id.isNotEmpty && saida.id.isEmpty) {
             final entradaHora = entrada.dataHora;
             final saidaHora = retornoAlmoco.dataHora;
@@ -229,13 +229,13 @@ class RelatorioService {
             total =
                 '${horas.toString().padLeft(2, '0')}:${minutos.toString().padLeft(2, '0')}';
           }
-          // 🔥 CASO 5: SÓ TEM ENTRADA
+          // CASO 5: SÓ TEM ENTRADA
           else {
             total = '00:00';
           }
         }
       }
-      // 🔥 SE FOR AJUSTE MANUAL, total permanece '00:00'
+      // SE FOR AJUSTE MANUAL, total permanece '00:00'
 
       String previsto;
       if (isFeriado) {
@@ -244,7 +244,7 @@ class RelatorioService {
         previsto = getHorarioPrevisto(diaSemana);
       }
 
-      // 🔥 CALCULAR HORAS DEVIDAS, EXTRAS, EXTRA 60% E EXTRA 100% DO DIA
+      // CALCULAR HORAS DEVIDAS, EXTRAS, EXTRA 60% E EXTRA 100% DO DIA
       final previstoDur = _stringToDuration(previsto);
       final efetivoDur = _stringToDuration(total);
 
@@ -253,46 +253,46 @@ class RelatorioService {
       String extra60Dia = '00:00';
       String extra100Dia = '00:00';
 
-      // 🔥 SÓ CALCULA SE NÃO FOR AJUSTE MANUAL
+      // SÓ CALCULA SE NÃO FOR AJUSTE MANUAL
       if (!isAjusteManual) {
-        // 🔥 VERIFICAR SE É FERIADO, DOMINGO OU SÁBADO
+        // VERIFICAR SE É FERIADO, DOMINGO OU SÁBADO
         final isFeriadoOuDomingo = isFeriado || diaSemana == 7;
         final isSabado = diaSemana == 6;
 
-        // 🔥 Só calcula para dias com registro
+        // Só calcula para dias com registro
         final temRegistro = entrada.id.isNotEmpty;
 
         if (temRegistro) {
           if (isFeriadoOuDomingo) {
-            // 🔥 DOMINGO OU FERIADO: Tudo é EXTRA 100% e também vai para HORAS EXTRAS
+            // DOMINGO OU FERIADO: Tudo é EXTRA 100% e também vai para HORAS EXTRAS
             if (efetivoDur > Duration.zero) {
               extra100Dia = _durationToString(efetivoDur);
-              // 🔥 Também adiciona nas HORAS EXTRAS
+              // Também adiciona nas HORAS EXTRAS
               horasExtrasDia = _durationToString(efetivoDur);
             }
           } else if (isSabado) {
-            // 🔥 SÁBADO: Tudo é HORAS EXTRAS e EXTRA 60%
+            // SÁBADO: Tudo é HORAS EXTRAS e EXTRA 60%
             if (efetivoDur > Duration.zero) {
               horasExtrasDia = _durationToString(efetivoDur);
-              // 🔥 EXTRA 60% = Total Efetivo * 0.6
+              // EXTRA 60% = Total Efetivo * 0.6
               final extra60 = (efetivoDur.inMinutes * 0.6).round();
               extra60Dia = _durationToString(Duration(minutes: extra60));
             }
           } else if (diaSemana != 6) {
-            // 🔥 DIAS ÚTEIS (Segunda a Sexta, NÃO feriado)
+            // DIAS ÚTEIS (Segunda a Sexta, NÃO feriado)
             final diff = efetivoDur - previstoDur;
             if (diff.isNegative) {
               horasDevidasDia = _durationToString(diff.abs());
             } else if (diff > Duration.zero) {
               horasExtrasDia = _durationToString(diff);
-              // 🔥 EXTRA 60% = Horas Extras * 0.6
+              // EXTRA 60% = Horas Extras * 0.6
               final extra60 = (diff.inMinutes * 0.6).round();
               extra60Dia = _durationToString(Duration(minutes: extra60));
             }
           }
         }
       }
-      // 🔥 SE FOR AJUSTE MANUAL, todos os campos continuam '00:00'
+      // SE FOR AJUSTE MANUAL, todos os campos continuam '00:00'
 
       String localizacaoEntrada = '';
       if (entrada.id.isNotEmpty) {
@@ -329,7 +329,7 @@ class RelatorioService {
           localizacaoSaida: localizacaoSaida,
           isFeriado: isFeriado,
           nomeFeriado: nomeFeriado,
-          // 🔥 NOVOS CAMPOS
+        
           horasDevidas: horasDevidasDia,
           horasExtras: horasExtrasDia,
           extra60: extra60Dia,
@@ -363,7 +363,7 @@ class RelatorioService {
     return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
   }
 
-  // 🔥 FUNÇÃO CORRIGIDA: RECEBE funcionarioId COMO PARÂMETRO
+  // RECEBE funcionarioId COMO PARÂMETRO
   RelatorioMensal _calcularTotais(
     List<RelatorioDiario> dias,
     Map<String, dynamic> funcionario,
@@ -371,7 +371,7 @@ class RelatorioService {
     int ano,
     String funcionarioId,
   ) {
-    // 🔥 SOMA DAS COLUNAS
+    // SOMA DAS COLUNAS
     Duration totalHorasDevidas = Duration.zero;
     Duration totalHorasExtras = Duration.zero;
     Duration totalExtras60 = Duration.zero;
@@ -379,7 +379,7 @@ class RelatorioService {
     Duration totalEfetivo = Duration.zero;
 
     for (var dia in dias) {
-      // 🔥 SOMA OS VALORES JÁ CALCULADOS PARA CADA DIA
+      // SOMA OS VALORES JÁ CALCULADOS PARA CADA DIA
       totalHorasDevidas += _stringToDuration(dia.horasDevidas);
       totalHorasExtras += _stringToDuration(dia.horasExtras);
       totalExtras60 += _stringToDuration(dia.extra60);

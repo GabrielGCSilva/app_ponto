@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../shared/widgets/app_layout.dart';
 import '../providers/funcionario_provider.dart';
 
-// 🔥 ENUM PARA FILTRO
 enum FiltroFuncionario { todos, ativos, inativos }
 
 class FuncionariosPage extends StatefulWidget {
@@ -22,7 +21,7 @@ class _FuncionariosPageState extends State<FuncionariosPage> {
   Widget build(BuildContext context) {
     final provider = context.watch<FuncionarioProvider>();
 
-    // 🔥 Filtrar funcionários
+    // Filtrar funcionários
     List<dynamic> funcionariosFiltrados;
     switch (_filtroAtual) {
       case FiltroFuncionario.ativos:
@@ -79,7 +78,7 @@ class _FuncionariosPageState extends State<FuncionariosPage> {
 
             const Divider(height: 20),
 
-            // 🔥 FILTRO DE STATUS
+            // FILTRO DE STATUS
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Row(

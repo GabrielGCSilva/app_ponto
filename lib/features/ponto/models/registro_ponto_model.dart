@@ -93,7 +93,6 @@ class RegistroPonto {
     return {
       'funcionarioId': funcionarioId,
       'funcionarioNome': funcionarioNome,
-      // 🔥 SALVAR EM UTC
       'dataHora': dataHora.toUtc().toIso8601String(),
       'tipo': tipo.name,
       'latitude': latitude,
@@ -112,7 +111,6 @@ class RegistroPonto {
       id: id,
       funcionarioId: data['funcionarioId'] ?? '',
       funcionarioNome: data['funcionarioNome'] ?? '',
-      // 🔥 CONVERTER PARA LOCAL
       dataHora: DateTime.parse(data['dataHora']).toLocal(),
       tipo: TipoPontoExtension.fromString(data['tipo'] ?? 'entrada'),
       latitude: (data['latitude'] ?? 0.0).toDouble(),

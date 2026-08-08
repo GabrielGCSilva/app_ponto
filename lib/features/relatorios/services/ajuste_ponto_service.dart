@@ -4,7 +4,7 @@ import '../models/ajuste_ponto_model.dart';
 class AjustePontoService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // 🔥 SALVAR AJUSTE
+  // SALVAR AJUSTE
   Future<void> salvarAjuste(AjustePonto ajuste) async {
     if (ajuste.funcionarioId.isEmpty) {
       throw Exception('funcionarioId não pode ser vazio');
@@ -21,7 +21,7 @@ class AjustePontoService {
     await docRef.set(ajuste.toFirestore());
   }
 
-  // 🔥 BUSCAR AJUSTE POR DIA
+  // BUSCAR AJUSTE POR DIA
   Future<AjustePonto?> buscarAjustePorDia(
     String funcionarioId,
     DateTime data,
@@ -47,7 +47,7 @@ class AjustePontoService {
     }
   }
 
-  // 🔥 BUSCAR AJUSTES DO MÊS
+  // BUSCAR AJUSTES DO MÊS
   Future<Map<int, String>> buscarAjustesDoMes(
     String funcionarioId,
     int ano,
@@ -84,7 +84,7 @@ class AjustePontoService {
     }
   }
 
-  // 🔥 REMOVER AJUSTE
+  // REMOVER AJUSTE
   Future<void> removerAjuste(
     String funcionarioId,
     DateTime data,

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import '../models/relatorio_model.dart';
 
 class ExcelExportService {
-  // 🔥 GERAR EXCEL NO FORMATO DO MODELO COM ESTILOS
+  // GERAR EXCEL NO FORMATO DO MODELO COM ESTILOS
   static Uint8List? gerarExcelRelatorio(RelatorioMensal relatorio) {
     final excel = Excel.createExcel();
     final sheet = excel['Espelho de Ponto'];
@@ -53,9 +53,7 @@ class ExcelExportService {
     }
   }
 
-  // ============================================================
-  // 🔥 ESTILOS
-  // ============================================================
+  // ESTILOS
   static CellStyle _estiloTitulo() {
     return CellStyle(
       bold: true,
@@ -136,7 +134,7 @@ class ExcelExportService {
     );
   }
 
-  // 🔥 NOVO ESTILO PARA FERIADO (AMARELO)
+  // FERIADO AMARELO
   static CellStyle _estiloFeriado() {
     return CellStyle(
       fontSize: 10,
@@ -147,9 +145,7 @@ class ExcelExportService {
     );
   }
 
-  // ============================================================
-  // 🔥 TÍTULO
-  // ============================================================
+  // TÍTULO
   static void _adicionarTitulo(Sheet sheet) {
     sheet.merge(
       CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0),
@@ -169,9 +165,9 @@ class ExcelExportService {
     cell2.cellStyle = _estiloTitulo();
   }
 
-  // ============================================================
-  // 🔥 CABEÇALHO DE INFORMAÇÕES
-  // ============================================================
+
+  // CABEÇALHO DE INFORMAÇÕES
+
   static void _adicionarCabecalhoInfo(Sheet sheet, RelatorioMensal relatorio) {
     final mesNome = _nomeMes(relatorio.mes);
     final row = 3;
@@ -227,9 +223,9 @@ class ExcelExportService {
     );
   }
 
-  // ============================================================
-  // 🔥 TOTAIS
-  // ============================================================
+
+  // TOTAIS
+
   static void _adicionarTotais(Sheet sheet, RelatorioMensal relatorio) {
     final row = 9;
     final totais = [
@@ -253,9 +249,9 @@ class ExcelExportService {
     }
   }
 
-  // ============================================================
-  // 🔥 TABELA
-  // ============================================================
+
+  // TABELA
+
   static void _adicionarTabela(Sheet sheet, RelatorioMensal relatorio) {
     final headers = [
       'DATA',
@@ -358,15 +354,15 @@ class ExcelExportService {
       String extra60Dia = '00:00';
       String extra100Dia = '00:00';
 
-      // 🔥 EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
-      // 🔥 EXTRA 100% = HORAS EXTRAS (Domingo ou Feriado)
+      // EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
+      // EXTRA 100% = HORAS EXTRAS (Domingo ou Feriado)
       if (dia.isFeriado || dia.diaSemana == 'Dom') {
-        // 🔥 EXTRA 100% para FERIADO e DOMINGO
+        // EXTRA 100% para FERIADO e DOMINGO
         if (horasExtrasDia != '00:00') {
           extra100Dia = horasExtrasDia;
         }
       } else {
-        // 🔥 EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
+        // EXTRA 60% = HORAS EXTRAS * 0.6 (Segunda a Sábado)
         if (horasExtrasDia != '00:00') {
           final horasExtrasDur = _stringToDuration(horasExtrasDia);
           final extra60 = (horasExtrasDur.inMinutes * 0.6).round();
@@ -430,13 +426,13 @@ class ExcelExportService {
           cell.value = TextCellValue(linhaDados[col]);
         }
 
-        // 🔥 APLICAR CORES POR EVENTO
+        // APLICAR CORES POR EVENTO
         if (dia.evento == 'FALTA') {
           cell.cellStyle = _estiloFalta();
         } else if (dia.evento == 'FOLGA') {
           cell.cellStyle = _estiloFolga();
         } else if (dia.evento == 'FERIADO') {
-          cell.cellStyle = _estiloFeriado(); // 🔥 AMARELO
+          cell.cellStyle = _estiloFeriado();
         } else {
           if (col == 5 || col == 8) {
             cell.cellStyle = _estiloDadosNegrito();
@@ -458,10 +454,8 @@ class ExcelExportService {
       rowIndex++;
     }
   }
-
-  // ============================================================
-  // 🔥 RODAPÉ
-  // ============================================================
+  
+  // RODAPÉ
   static void _adicionarRodape(Sheet sheet, RelatorioMensal relatorio) {
     final row = 50;
 
@@ -491,9 +485,7 @@ class ExcelExportService {
     cellData.cellStyle = _estiloAssinatura();
   }
 
-  // ============================================================
-  // 🔥 HELPERS
-  // ============================================================
+  // HELPERS
   static String _somarTempos(String tempo1, String tempo2) {
     final dur1 = _stringToDuration(tempo1);
     final dur2 = _stringToDuration(tempo2);

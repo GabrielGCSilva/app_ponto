@@ -5,17 +5,17 @@ import 'package:flutter/foundation.dart';
 
 class ExcelExportHelper {
   
-  // 🔥 SALVAR E COMPARTILHAR EXCEL (ANDROID/iOS)
+  // SALVAR E COMPARTILHAR EXCEL (ANDROID/iOS)
   static Future<void> salvarECompartilhar(Uint8List bytes, String nomeArquivo) async {
     try {
-      // 🔥 Salvar no diretório temporário
+      // Salvar no diretório temporário
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/$nomeArquivo');
       await file.writeAsBytes(bytes);
       
       debugPrint('✅ Excel salvo em: ${file.path}');
       
-      // 🔥 COMPARTILHAR - Usando o método correto (NÃO DEPRECATED)
+      // COMPARTILHAR - Usando o método correto (NÃO DEPRECATED)
       await SharePlus.instance.share(
         ShareParams(
           text: '📊 Relatório de ponto gerado!\nArquivo: $nomeArquivo',
@@ -29,7 +29,7 @@ class ExcelExportHelper {
     }
   }
   
-  // 🔥 SALVAR EXCEL NO DISPOSITIVO (ANDROID)
+  // SALVAR EXCEL NO DISPOSITIVO (ANDROID)
   static Future<void> salvarExcel(Uint8List bytes, String nomeArquivo) async {
     try {
       final downloadsDir = await getDownloadsDirectory();

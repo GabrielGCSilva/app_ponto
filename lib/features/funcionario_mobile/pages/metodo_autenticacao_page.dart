@@ -9,7 +9,6 @@ class MetodoAutenticacaoPage extends StatefulWidget {
   final TipoPonto tipoPonto;
   final String funcionarioId;
   final String funcionarioNome;
-  // 🔥 RECEBER LOCALIZAÇÃO
   final double? latitude;
   final double? longitude;
   final String? endereco;
@@ -127,7 +126,7 @@ class _MetodoAutenticacaoPageState extends State<MetodoAutenticacaoPage> {
     }
   }
 
-  // 🔥 REGISTRAR PONTO (REPASSANDO LOCALIZAÇÃO)
+  // REGISTRAR PONTO (REPASSANDO LOCALIZAÇÃO)
   Future<void> _registrarPonto(String metodo) async {
     final provider = context.read<PontoProvider>();
 
@@ -156,14 +155,14 @@ class _MetodoAutenticacaoPageState extends State<MetodoAutenticacaoPage> {
         return;
       }
 
-      // 🔥 REPASSAR LOCALIZAÇÃO RECEBIDA DA HOME
+      // REPASSAR LOCALIZAÇÃO RECEBIDA DA HOME
       await provider.registrarPonto(
         funcionarioId: widget.funcionarioId,
         funcionarioNome: widget.funcionarioNome,
         tipo: widget.tipoPonto,
         metodoAutenticacao: 'Biometria ($metodo)',
         sobrescrever: false,
-        // 🔥 PASSAR LOCALIZAÇÃO
+        // PASSAR LOCALIZAÇÃO
         latitude: widget.latitude,
         longitude: widget.longitude,
         endereco: widget.endereco,
@@ -236,7 +235,7 @@ class _MetodoAutenticacaoPageState extends State<MetodoAutenticacaoPage> {
             ),
             const SizedBox(height: 24),
 
-            // 🔥 CONTAINER DO FUNCIONÁRIO - CORRIGIDO COM ELLIPSIS
+            // CONTAINER DO FUNCIONÁRIO 
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -276,14 +275,12 @@ class _MetodoAutenticacaoPageState extends State<MetodoAutenticacaoPage> {
                       ],
                     ),
                   ),
-                  // 🔥 SEPARADOR
                   Container(
                     width: 1,
                     height: 40,
                     color: Colors.grey.shade300,
                     margin: const EdgeInsets.symmetric(horizontal: 12),
                   ),
-                  // 🔥 NOME DO FUNCIONÁRIO COM ELLIPSIS
                   Expanded(
                     flex: 3,
                     child: Text(

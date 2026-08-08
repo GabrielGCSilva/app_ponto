@@ -23,18 +23,15 @@ class _HistoricoPageState extends State<HistoricoPage> {
   }
 
   Future<void> _carregarHistorico() async {
-    // 🔥 USAR O MESMO AuthService do PerfilPage
     final usuario = await _authService.getUsuarioSalvo();
 
-    // 🔥 Verificar se o widget ainda está montado
+    // Verificar se o widget ainda está montado
     if (!mounted) return;
 
     if (usuario != null) {
-      // 🔥 USAR O ID DO USUÁRIO SALVO, NÃO O UID DO FIREBASE
-      // Fallback: se 'id' for null, tenta 'uid'
       final funcionarioId = usuario['id'] ?? usuario['uid'];
 
-      // 🔥 Verificar se o ID é válido (não nulo e não vazio)
+      // Verificar se o ID é válido (não nulo e não vazio)
       if (funcionarioId != null && funcionarioId.isNotEmpty) {
         debugPrint(
           '📋 [HISTORICO] Carregando para funcionarioId: $funcionarioId',

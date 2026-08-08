@@ -29,7 +29,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
 
   final List<String> _metodos = ['Senha', 'Digital', 'Facial'];
 
-  // 🔥 INICIALIZAÇÃO LAZY
+  // INICIALIZAÇÃO LAZY
   LocalizacaoService? _localizacaoServiceInstance;
   LocalizacaoService get localizacaoService {
     _localizacaoServiceInstance ??= LocalizacaoService();
@@ -129,7 +129,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      // 🔥 DROPDOWN FUNCIONÁRIO COM ELLIPSIS
+                      // DROPDOWN FUNCIONÁRIO COM ELLIPSIS
                       DropdownButtonFormField<String>(
                         decoration: const InputDecoration(
                           labelText: 'Funcionário *',
@@ -472,7 +472,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
     );
   }
 
-  // 🔥 CARD DE REGISTRO COM ELLIPSIS
+  // CARD DE REGISTRO COM ELLIPSIS
   Widget _buildRegistroCard(RegistroPonto registro) {
     return Card(
       margin: const EdgeInsets.only(bottom: 6),
@@ -551,7 +551,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
     }
   }
 
-  // 🔥 _registrarPonto COM isAdmin: true E CONTEXT
+  // _registrarPonto COM isAdmin: true E CONTEXT
   Future<void> _registrarPonto({bool sobrescrever = false}) async {
     final messenger = ScaffoldMessenger.of(context);
     final pontoProvider = context.read<PontoProvider>();
@@ -627,7 +627,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
         longitude = -46.6333;
       }
 
-      // 🔥 CHAMADA COM isAdmin: true E context
+      // CHAMADA COM isAdmin: true E context
       await pontoProvider.registrarPonto(
         funcionarioId: funcionario.id,
         funcionarioNome: funcionario.nome,
@@ -639,7 +639,7 @@ class _RegistroPontoAdminPageState extends State<RegistroPontoAdminPage> {
         latitude: latitude,
         longitude: longitude,
         isAdmin: true,
-        context: context, // 🔥 Passa o contexto para exibir diálogo
+        context: context,
       );
 
       await pontoProvider.carregarRegistros();
