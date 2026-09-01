@@ -75,7 +75,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     _fotoPath = _funcionario.fotoPath;
   }
 
-  // MÉTODOS DE FOTO 
+  // ============ MÉTODOS DE FOTO ============
   Future<void> _selecionarFoto() async {
     final XFile? imagem = await _imagePicker.pickImage(
       source: ImageSource.gallery,
@@ -188,7 +188,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // MÉTODOS DE EXCLUSÃO 
+  // ============ MÉTODOS DE EXCLUSÃO ============
   void _confirmarExclusao() {
     showDialog(
       context: context,
@@ -404,7 +404,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     }
   }
 
-  // MÉTODOS DE DESATIVAÇÃO/REATIVAÇÃO 
+  // ============ MÉTODOS DE DESATIVAÇÃO/REATIVAÇÃO ============
   void _confirmarAlteracaoStatus(BuildContext context) {
     final provider = context.read<FuncionarioProvider>();
     final isAtivo = _funcionario.ativo;
@@ -471,10 +471,8 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
                   debugPrint('✅ [STATUS] provider.reativar() concluído!');
                 }
                 
-                // FORÇAR RECARREGAMENTO
                 await provider.carregarFuncionarios();
                 
-                // VERIFICAR NO FIRESTORE
                 final doc = await FirebaseFirestore.instance
                     .collection('funcionarios')
                     .doc(funcionarioId)
@@ -521,85 +519,86 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // MÉTODOS DE EDIÇÃO 
+  // ============ MÉTODOS DE EDIÇÃO ============
   void _salvarEdicao() async {
-  if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) return;
 
-  if (_dataNascimento == null || _dataAdmissao == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Preencha todas as datas'),
-        backgroundColor: Colors.orange,
-      ),
-    );
-    return;
-  }
-
-  // BLOQUEAR AUTO-DESATIVAÇÃO VIA EDIÇÃO
-  if (_isCurrentUser && !_ativo) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('❌ Você não pode desativar a si mesmo!'),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return;
-  }
-
-  final messenger = ScaffoldMessenger.of(context);
-  final provider = context.read<FuncionarioProvider>();
-
-  try {
-    await provider.atualizar(
-      _funcionario.id,
-      nome: _nomeController.text,
-      email: _emailController.text,
-      telefone: _telefoneController.text,
-      cargo: _cargoController.text,
-      matricula: _matriculaController.text,
-      rg: _rgController.text,
-      cpf: _cpfController.text,
-      dataNascimento: _dataNascimento!,
-      dataAdmissao: _dataAdmissao!,
-      ativo: _ativo,
-      fotoPath: _fotoPath ?? _funcionario.fotoPath,
-    );
-    
-    await provider.carregarFuncionarios();
-    
-    if (mounted) {
-      setState(() {
-        _isEditing = false;
-        _carregarFuncionario();
-      });
-
-      messenger.showSnackBar(
+    if (_dataNascimento == null || _dataAdmissao == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('✅ Funcionário atualizado com sucesso!'),
-          backgroundColor: Colors.green,
+          content: Text('Preencha todas as datas'),
+          backgroundColor: Colors.orange,
         ),
       );
+      return;
     }
-  } catch (e) {
-    if (mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('❌ Erro ao atualizar: $e'),
+
+    // 🔥 BLOQUEAR AUTO-DESATIVAÇÃO VIA EDIÇÃO
+    if (_isCurrentUser && !_ativo) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('❌ Você não pode desativar a si mesmo!'),
           backgroundColor: Colors.red,
         ),
       );
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final provider = context.read<FuncionarioProvider>();
+
+    try {
+      await provider.atualizar(
+        _funcionario.id,
+        nome: _nomeController.text,
+        email: _emailController.text,
+        telefone: _telefoneController.text,
+        cargo: _cargoController.text,
+        matricula: _matriculaController.text,
+        rg: _rgController.text,
+        cpf: _cpfController.text,
+        dataNascimento: _dataNascimento!,
+        dataAdmissao: _dataAdmissao!,
+        ativo: _ativo,
+        fotoPath: _fotoPath ?? _funcionario.fotoPath,
+      );
+      
+      await provider.carregarFuncionarios();
+      
+      if (mounted) {
+        setState(() {
+          _isEditing = false;
+          _carregarFuncionario();
+        });
+
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('✅ Funcionário atualizado com sucesso!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('❌ Erro ao atualizar: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
-}
 
-  // BUILD
+  // ============ BUILD ============
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? 'Editar Funcionário' : 'Detalhes do Funcionário'),
         actions: [
-          if (!_isEditing)
+          // 🔥 SÓ MOSTRA O BOTÃO DE EDITAR SE NÃO FOR O PRÓPRIO USUÁRIO
+          if (!_isEditing && !_isCurrentUser)
             IconButton(
               icon: const Icon(Icons.edit),
               onPressed: () {
@@ -649,7 +648,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // WIDGETS DE VISUALIZAÇÃO
+  // ============ WIDGETS DE VISUALIZAÇÃO ============
   Widget _buildVisualizacao() {
     return Column(
       children: [
@@ -786,8 +785,8 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
 
         const SizedBox(height: 16),
 
-                // BOTÃO DESATIVAR (SÓ PARA OUTROS USUÁRIOS)
-                if (!_isEditing && !_isCurrentUser)
+        // 🔥 BOTÃO DESATIVAR (SÓ PARA OUTROS USUÁRIOS)
+        if (!_isEditing && !_isCurrentUser)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -809,7 +808,8 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
           
         const SizedBox(height: 12),
 
-        if (!_isEditing)
+        // 🔥 BOTÃO EDITAR (SÓ PARA OUTROS USUÁRIOS)
+        if (!_isEditing && !_isCurrentUser)
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -834,6 +834,32 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
               },
               icon: const Icon(Icons.edit),
               label: const Text('Editar Todos os Dados'),
+            ),
+          ),
+          
+        // 🔥 MENSAGEM PARA O PRÓPRIO USUÁRIO
+        if (!_isEditing && _isCurrentUser)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline, color: Colors.grey),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Você está visualizando seu próprio perfil. Para alterar seus dados, entre em contato com o administrador.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
       ],
@@ -919,7 +945,7 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
     );
   }
 
-  // FORMULÁRIO DE EDIÇÃO 
+  // ============ FORMULÁRIO DE EDIÇÃO ============
   Widget _buildFormEdicao() {
     return Form(
       key: _formKey,
@@ -1034,41 +1060,27 @@ class _FuncionarioDetalhesPageState extends State<FuncionarioDetalhesPage> {
           ),
           const SizedBox(height: 24),
 
-          // MENSAGEM INFORMATIVA (SUBSTITUI O SWITCH)
+          // 🔥 MENSAGEM INFORMATIVA (SUBSTITUI O SWITCH)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _isCurrentUser 
-                  ? Colors.grey.shade50 
-                  : Colors.blue.shade50,
+              color: Colors.grey.shade50,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _isCurrentUser 
-                    ? Colors.grey.shade300 
-                    : Colors.blue.shade200,
-              ),
+              border: Border.all(color: Colors.grey.shade300),
             ),
             child: Row(
               children: [
-                Icon(
-                  _isCurrentUser 
-                      ? Icons.info_outline 
-                      : Icons.visibility_outlined,
-                  color: _isCurrentUser 
-                      ? Colors.grey.shade600 
-                      : Colors.blue.shade700,
+                const Icon(
+                  Icons.info_outline,
+                  color: Colors.grey,
                 ),
                 const SizedBox(width: 12),
-                Expanded(
+                const Expanded(
                   child: Text(
-                    _isCurrentUser
-                        ? '💡 Você não pode alterar seu próprio status de ativação.'
-                        : 'ℹ️ O status de ativação é controlado pelo botão "DESATIVAR" na visualização.',
+                    'Edite os dados do funcionário e clique em "Salvar Alterações".',
                     style: TextStyle(
                       fontSize: 14,
-                      color: _isCurrentUser 
-                          ? Colors.grey.shade600 
-                          : Colors.blue.shade700,
+                      color: Colors.grey,
                     ),
                   ),
                 ),

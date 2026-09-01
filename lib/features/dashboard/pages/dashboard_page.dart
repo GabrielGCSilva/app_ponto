@@ -95,7 +95,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
             // Ações Rápidas
             const Text(
-              '⚡ Ações Rápidas',
+              ' Ações Rápidas',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),

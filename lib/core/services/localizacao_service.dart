@@ -109,7 +109,7 @@ class LocalizacaoService {
     }
   }
 
-  // 🔥 BUSCAR ENDEREÇO ATUAL (com FALLBACK)
+  // BUSCAR ENDEREÇO ATUAL (com FALLBACK)
   Future<String> getEnderecoAtual() async {
     if (kIsWeb) {
       debugPrint('[WEB] Usando localização simulada');

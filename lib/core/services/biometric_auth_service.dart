@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 class BiometricAuthService {
   final LocalAuthentication _localAuth = LocalAuthentication();
 
-  // 🔥 Verificar se o dispositivo permite checar biometria
+  // Verificar se o dispositivo permite checar biometria
   Future<bool> canCheckBiometrics() async {
     try {
       return await _localAuth.canCheckBiometrics;
@@ -14,7 +14,7 @@ class BiometricAuthService {
     }
   }
 
-  // 🔥 Verificar se o dispositivo suporta biometria
+  // Verificar se o dispositivo suporta biometria
   Future<bool> isDeviceSupported() async {
     try {
       return await _localAuth.isDeviceSupported();
@@ -24,7 +24,7 @@ class BiometricAuthService {
     }
   }
 
-  // 🔥 Verificar se biometria é suportada
+  // Verificar se biometria é suportada
   Future<bool> isBiometricSupported() async {
     try {
       return await _localAuth.isDeviceSupported();
@@ -34,7 +34,7 @@ class BiometricAuthService {
     }
   }
 
-  // 🔥 Obter biometrias disponíveis
+  // Obter biometrias disponíveis
   Future<List<BiometricType>> getAvailableBiometrics() async {
     try {
       return await _localAuth.getAvailableBiometrics();
@@ -44,7 +44,7 @@ class BiometricAuthService {
     }
   }
 
-  // 🔥 Verificar se tem senha do dispositivo
+  // Verificar se tem senha do dispositivo
   Future<bool> hasDevicePassword() async {
     try {
       // No Android, isDeviceSupported() retorna true se tem algum método
@@ -56,7 +56,7 @@ class BiometricAuthService {
     }
   }
 
-  // 🔥 Autenticar
+  // Autenticar
   Future<BiometricAuthResult> authenticate({
     required String metodo,
     required String motivo,

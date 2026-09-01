@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:universal_html/html.dart' as html;
 import '../services/relatorio_service.dart';
@@ -107,11 +105,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
             icon: const Icon(Icons.file_download),
             onPressed: _exportarExcel,
             tooltip: 'Exportar Excel',
-          ),
-          IconButton(
-            icon: const Icon(Icons.ios_share),
-            onPressed: _compartilharLink,
-            tooltip: 'Compartilhar link da tabela',
           ),
         ],
       ],
@@ -282,22 +275,10 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
       runSpacing: 8,
       children: [
         _buildActionButton(
-          icon: Icons.picture_as_pdf,
-          label: 'Espelho de Ponto',
-          color: Colors.blue,
-          onTap: _funcionarioSelecionado == null ? null : _gerarRelatorio,
-        ),
-        _buildActionButton(
           icon: Icons.table_chart,
           label: 'Exportar Excel',
           color: Colors.green,
           onTap: _relatorio == null ? null : _exportarExcel,
-        ),
-        _buildActionButton(
-          icon: Icons.ios_share,
-          label: 'Compartilhar Link',
-          color: Colors.purple,
-          onTap: _relatorio == null ? null : _compartilharLink,
         ),
         _buildActionButton(
           icon: _modoSelecaoMultipla ? Icons.close : Icons.select_all,
@@ -1384,198 +1365,6 @@ class _RelatoriosPageState extends State<RelatoriosPage> {
             backgroundColor: Colors.red,
           ),
         );
-      }
-    }
-  }
-
-  // COMPARTILHAR LINK
-  void _compartilharLink() {
-    if (_relatorio == null) return;
-
-    final nome = _relatorio!.funcionarioNome;
-    final mes = _getNomeMes(_relatorio!.mes);
-    final ano = _relatorio!.ano;
-    final funcionarioId = _relatorio!.funcionarioId;
-    final mesNum = _relatorio!.mes;
-    final anoNum = _relatorio!.ano;
-
-    final linkLocal =
-        '${Uri.base.origin}/#/relatorios?funcionarioId=$funcionarioId&mes=$mesNum&ano=$anoNum';
-    final linkProducao =
-        'https://app-ponto-ggc.web.app/relatorios?funcionarioId=$funcionarioId&mes=$mesNum&ano=$anoNum';
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('🔗 Compartilhar Relatório'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Relatório de $nome - $mes/$ano',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              '📋 Selecione o tipo de link:',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            _buildLinkOption(
-              titulo: '🖥️ Desenvolvimento (Local)',
-              link: linkLocal,
-              cor: Colors.blue,
-              detalhe: '✅ Funciona agora (porta ${Uri.base.port})',
-            ),
-            const SizedBox(height: 12),
-            _buildLinkOption(
-              titulo: '🚀 Produção (Publicado)',
-              link: linkProducao,
-              cor: Colors.green,
-              detalhe: '✅ Funciona quando o app estiver publicado em produção',
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.orange.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.orange.shade200),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.info_outline, size: 16, color: Colors.orange),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '💡 Use o link de "Desenvolvimento" para testar agora.',
-                      style: TextStyle(fontSize: 12, color: Colors.orange),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Fechar'),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              _copiarLink(linkLocal);
-            },
-            icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copiar Link Local'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue.shade700,
-              foregroundColor: Colors.white,
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              _copiarLink(linkProducao);
-            },
-            icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copiar Link Produção'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green.shade700,
-              foregroundColor: Colors.white,
-            ),
-          ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              _abrirLink(linkLocal);
-            },
-            icon: const Icon(Icons.open_in_new, size: 18),
-            label: const Text('Abrir Local'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue.shade700,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLinkOption({
-    required String titulo,
-    required String link,
-    required Color cor,
-    required String detalhe,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: cor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: cor.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            titulo,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: cor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          SelectableText(link, style: TextStyle(fontSize: 11, color: cor)),
-          const SizedBox(height: 4),
-          Text(
-            detalhe,
-            style: TextStyle(fontSize: 10, color: cor.withValues(alpha: 0.7)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _copiarLink(String link) async {
-    try {
-      await Clipboard.setData(ClipboardData(text: link));
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.check_circle, color: Colors.white),
-                SizedBox(width: 12),
-                Text('✅ Link copiado para a área de transferência!'),
-              ],
-            ),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        _mostrarErro('Erro ao copiar', e.toString());
-      }
-    }
-  }
-
-  void _abrirLink(String link) async {
-    try {
-      final Uri url = Uri.parse(link);
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
-        throw 'Não foi possível abrir o link';
-      }
-    } catch (e) {
-      if (mounted) {
-        _mostrarErro('Erro ao abrir', e.toString());
       }
     }
   }

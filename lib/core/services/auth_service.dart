@@ -10,7 +10,7 @@ class AuthService {
   static const String _keyUsuarioLogado = 'usuario_logado';
   static const String _keyExpiracaoLogin = 'expiracao_login';
   static const String _keyUsuarioCache = 'usuario_cache';
-  static const int _diasExpiracao = 120; // 🔥 4 MESES
+  static const int _diasExpiracao = 120; // 4 MESES
 
   Future<User?> login(String email, String senha) async {
     try {
@@ -42,7 +42,7 @@ class AuthService {
       return false;
     }
 
-    // 🔥 VERIFICAR EXPIRAÇÃO
+    // VERIFICAR EXPIRAÇÃO
     final expiracaoStr = prefs.getString(_keyExpiracaoLogin);
     if (expiracaoStr == null) {
       debugPrint('🔍 [AUTH] isLoggedIn: false (sem data de expiração)');
@@ -66,7 +66,7 @@ class AuthService {
     return true;
   }
 
-  // 🔥 SALVAR LOGIN COM EXPIRAÇÃO
+  // SALVAR LOGIN COM EXPIRAÇÃO
   Future<void> _salvarLogin(User? user) async {
     debugPrint('🔍 [AUTH] ===== SALVANDO LOGIN =====');
     final prefs = await SharedPreferences.getInstance();
@@ -89,7 +89,7 @@ class AuthService {
 
       await _salvarUsuarioCache(user.uid);
 
-      // 🔥 VERIFICAR SE SALVOU
+      // VERIFICAR SE SALVOU
       final testId = prefs.getString('usuario_id');
       debugPrint('🔍 [AUTH] Verificando salvamento: usuario_id = $testId');
 
@@ -129,7 +129,7 @@ class AuthService {
     }
   }
 
-  // 🔥 BUSCAR USUÁRIO DO CACHE LOCAL (OFFLINE)
+  // BUSCAR USUÁRIO DO CACHE LOCAL (OFFLINE)
   Future<Map<String, String>?> _getUsuarioCache(String id) async {
     final prefs = await SharedPreferences.getInstance();
     final nome = prefs.getString('usuario_nome');
@@ -156,7 +156,7 @@ class AuthService {
     };
   }
 
-  // 🔥 GET USUÁRIO SALVO - COM TIMEOUT E CACHE PRIORITÁRIO
+  // GET USUÁRIO SALVO - COM TIMEOUT E CACHE PRIORITÁRIO
   Future<Map<String, String>?> getUsuarioSalvo() async {
     debugPrint('🔍 [AUTH] ===== INICIANDO getUsuarioSalvo =====');
 
@@ -170,14 +170,14 @@ class AuthService {
       return null;
     }
 
-    // 🔥 1. TENTAR O CACHE PRIMEIRO (mais rápido)
+    // TENTAR O CACHE PRIMEIRO (mais rápido)
     final cache = await _getUsuarioCache(id);
     if (cache != null) {
       debugPrint('✅ [AUTH] Usuário carregado do cache local (rápido)');
       return cache;
     }
 
-    // 🔥 2. SE NÃO TIVER CACHE, TENTAR FIRESTORE COM TIMEOUT
+    // SE NÃO TIVER CACHE, TENTAR FIRESTORE COM TIMEOUT
     try {
       debugPrint('🔍 [AUTH] Buscando documento no Firestore (timeout: 3s): $id');
       
@@ -224,7 +224,7 @@ class AuthService {
     } catch (e) {
       debugPrint('⚠️ [AUTH] Erro ao buscar no Firestore: $e');
       
-      // 🔥 3. TENTAR CACHE COMO FALLBACK
+      // TENTAR CACHE COMO FALLBACK
       final fallback = await _getUsuarioCache(id);
       if (fallback != null) {
         debugPrint('✅ [AUTH] Usando cache como fallback');
