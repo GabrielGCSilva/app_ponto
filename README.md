@@ -463,7 +463,7 @@ Distribuído sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE).
 **Gabriel Gimenes**
 
 - E-mail: [gabrielgimenes.vot@gmail.com](mailto:gabrielgimenes.vot@gmail.com)
-- LinkedIn: Gabriel Gimenes <!-- TODO: www.linkedin.com/in/gabriel-gimenes-9367b3318 -->
+- LinkedIn: [Gabriel Gimenes](https://www.linkedin.com/in/gabriel-gimenes-9367b3318)
 
 <a id="pt-agradecimentos"></a>
 
@@ -922,7 +922,7 @@ Distributed under the MIT License. See the [LICENSE](LICENSE) file.
 **Gabriel Gimenes**
 
 - E-mail: [gabrielgimenes.vot@gmail.com](mailto:gabrielgimenes.vot@gmail.com)
-- LinkedIn: Gabriel Gimenes <!-- TODO: www.linkedin.com/in/gabriel-gimenes-9367b3318 -->
+- LinkedIn: [Gabriel Gimenes](https://www.linkedin.com/in/gabriel-gimenes-9367b3318)
 
 <a id="en-acknowledgments"></a>
 
